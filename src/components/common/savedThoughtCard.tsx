@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
+import { AIMarkdown } from '@/components/ai/aiMarkdown';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/config/routes';
 import { formatDateTime } from '@/utils/formatting';
@@ -41,7 +42,9 @@ export function SavedThoughtCard({ thought, onDelete }: { thought: SavedThought;
         ))}
       </div>
       <h3 className='font-heading text-2xl text-[var(--color-text-strong)]'>{thought.title}</h3>
-      <p className={`whitespace-pre-wrap text-sm leading-7 text-[var(--color-muted)] ${isLong && !expanded ? 'line-clamp-6' : ''}`}>{thought.content}</p>
+      {thought.sourceType === 'ai' ? (
+        <AIMarkdown className={`text-[var(--color-muted)] ${isLong && !expanded ? 'max-h-44 overflow-hidden' : ''}`}>{thought.content}</AIMarkdown>
+      ) : <p className={`whitespace-pre-wrap text-sm leading-7 text-[var(--color-muted)] ${isLong && !expanded ? 'line-clamp-6' : ''}`}>{thought.content}</p>}
       {isLong ? (
         <button type='button' onClick={() => setExpanded((value) => !value)} className='self-start text-xs font-semibold text-[var(--color-primary)]'>
           {expanded ? 'Show less' : 'Show all'}

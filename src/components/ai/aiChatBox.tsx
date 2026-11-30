@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useAIChat } from '@/hooks/useAiInterpretation';
 import { cn } from '@/utils/cn';
+import { AIMarkdown } from '@/components/ai/aiMarkdown';
 import type { AIResultContext, ChatMessage } from '@/utils/ai/context';
 
 const starters = [
@@ -52,13 +53,13 @@ export function AIChatBox({ context }: { context: AIResultContext }) {
             <div
               key={index}
               className={cn(
-                'max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-6',
+                'min-w-0 max-w-[95%] rounded-2xl px-4 py-2.5 text-sm leading-6 sm:max-w-[85%]',
                 message.role === 'user'
                   ? 'ms-auto bg-[var(--color-text-strong)] text-[var(--color-surface)]'
                   : 'bg-[var(--color-surface-soft)] text-[var(--color-text)]',
               )}
             >
-              {message.content}
+              {message.role === 'assistant' ? <AIMarkdown>{message.content}</AIMarkdown> : <p className='whitespace-pre-wrap break-words'>{message.content}</p>}
             </div>
           ))}
           {chat.isPending ? <div className='w-16 animate-pulse rounded-2xl bg-[var(--color-surface-soft)] px-4 py-2.5 text-sm text-[var(--color-muted)]'>…</div> : null}
@@ -89,7 +90,7 @@ export function AIChatBox({ context }: { context: AIResultContext }) {
         }}
       >
         <input
-          className='h-11 flex-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-sm outline-none focus:border-[var(--color-primary)]'
+          className='h-11 min-w-0 flex-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-sm outline-none focus:border-[var(--color-primary)]'
           placeholder='Ask about this result…'
           aria-label='Ask about this result'
           maxLength={1500}

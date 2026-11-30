@@ -1,10 +1,10 @@
-# Thoughts — Roadmap
+# H.H.H — Roadmap
 
 _Audit date: 2026-10-22 · branch `roadmap/phase-1` · last release: 0.1.0 (untagged)_
 
 _File paths in the bug and data tables are as they were at audit time, before source files were renamed to camelCase (e.g. `use-results.ts` → `useResults.ts`)._
 
-Thoughts (internal name **Happy Healthy Human**) is a local-first self-reflection app: screeners, check-ins and saved thoughts, all stored in `localStorage`. The only network call is an optional Groq interpretation. This document covers what exists today, what is broken or wrong, and the order in which to fix and extend it.
+H.H.H (**Happy Healthy Human**) is a local-first self-reflection app: screeners, check-ins and saved thoughts, all stored in `localStorage`. The only network call is an optional Groq interpretation. This document covers what exists today, what is broken or wrong, and the order in which to fix and extend it.
 
 Status legend: ✅ done · 🚧 in progress · ⬜ not started
 

@@ -1,11 +1,11 @@
-![Thoughts](screenshots/cover.avif)
+![H.H.H](screenshots/cover.avif)
 
 <h1 style="font-family: Arial, sans-serif; font-size: 36px; color: #6DA8F2; border-bottom: 3px solid #6DA8F2; padding-bottom: 8px;">
-  Thoughts - Local-First Self-Reflection Platform
+  H.H.H - Local-First Self-Reflection Platform
 </h1>
 
 
-**Thoughts** (package name `happy-healthy-human`) is a calm, local-first self-reflection app. It offers a catalog of clinical-style self-assessment screeners, informal reflection quizzes, and personality inventories, alongside check-ins and saved-thought journaling — all stored entirely in the browser. There are no accounts and no server-side data store; the only network call the app ever makes is an optional one to Groq for an AI-generated interpretation of a result.
+**H.H.H** (Happy Healthy Human; package name `happy-healthy-human`) is a calm, local-first self-reflection app. It offers a catalog of clinical-style self-assessment screeners, informal reflection quizzes, and personality inventories, alongside check-ins and saved-thought journaling — all stored entirely in the browser. There are no accounts and no server-side data store; the only network call the app ever makes is an optional one to Groq for an AI-generated interpretation of a result.
 
 This is an informational, non-clinical reflection tool. It does not diagnose, treat, or replace a conversation with a qualified professional.
 

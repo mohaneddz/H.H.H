@@ -4,7 +4,7 @@ import { siteConfig } from '@/config/site';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: siteConfig.name,
-    short_name: 'Thoughts',
+    short_name: 'H.H.H',
     description: siteConfig.description,
     start_url: '/',
     display: 'standalone',

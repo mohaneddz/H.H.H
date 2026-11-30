@@ -10,7 +10,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         alt='Happy Healthy Human logo'
         width={28}
         height={28}
-        className='h-7 w-7 rounded-sm object-contain'
+        className='brand-logo h-7 w-7 rounded-sm object-contain'
         priority
       />
       <span className={cn('whitespace-nowrap font-heading text-2xl leading-none max-sm:hidden lg:max-xl:hidden text-[var(--color-text-strong)]', compact && 'text-xl')}>

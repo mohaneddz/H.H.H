@@ -28,7 +28,8 @@ export default function PrivacyPage() {
           <h2 className='font-semibold'>AI usage</h2>
           <p className='mt-2 text-sm text-[var(--color-muted)]'>
             AI interpretation is the one feature that leaves your device: the result you choose to interpret is sent to the
-            Groq API to generate a response. Nothing is sent unless you ask for an interpretation.
+            Groq API to generate a response. Opening the AI interpreter starts a gentle explanation automatically,
+            using your latest result unless you opened a specific result.
           </p>
         </Card>
         <Card>

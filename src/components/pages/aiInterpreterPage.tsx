@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BookmarkCheck, BookmarkPlus, Sparkles } from 'lucide-react';
 import { useAIInterpretation } from '@/hooks/useAiInterpretation';
-import type { AIInterpretationMode } from '@/types/result';
+import type { AIInterpretationMode, TestResultSummary } from '@/types/result';
+import { AIMarkdown } from '@/components/ai/aiMarkdown';
 import { ModeSelector } from '@/components/ai/modeSelector';
 import { AIChatBox } from '@/components/ai/aiChatBox';
 import { CrisisResourceCard } from '@/components/results/crisisResourceCard';
@@ -26,11 +27,7 @@ const modes: Array<{ id: AIInterpretationMode; title: string; description: strin
 ];
 
 export function AIInterpreterPage({ resultId }: { resultId?: string }) {
-  const [mode, setMode] = useState<AIInterpretationMode>('gentle-explanation');
-  const [savedFor, setSavedFor] = useState<string | null>(null);
-  const ai = useAIInterpretation();
   const { result, isReady } = useResult(resultId);
-  const { saveThought } = usePersonalData();
 
   if (!isReady) {
     return <div className='h-96 animate-pulse rounded-[1.6rem] bg-[var(--color-surface-soft)]' aria-busy />;
@@ -47,36 +44,62 @@ export function AIInterpreterPage({ resultId }: { resultId?: string }) {
     );
   }
 
+  return <ResultInterpreter key={result.id} result={result} />;
+}
+
+function ResultInterpreter({ result }: { result: TestResultSummary }) {
+  const [mode, setMode] = useState<AIInterpretationMode>('gentle-explanation');
+  const [savedFor, setSavedFor] = useState<string | null>(null);
+  const ai = useAIInterpretation();
+  const { mutate } = ai;
+  const { saveThought } = usePersonalData();
+  const started = useRef(false);
   const context = toResultContext(result);
+
+  useEffect(() => {
+    // Wait until mounted; Strict Mode cancels its first effect setup.
+    if (started.current) return;
+    const timer = setTimeout(() => {
+      started.current = true;
+      mutate({ mode: 'gentle-explanation', context });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [context, mutate]);
+
   const modeTitle = modes.find((item) => item.id === mode)?.title ?? mode;
+  const responseTitle = modes.find((item) => item.id === ai.variables?.mode)?.title ?? modeTitle;
 
   return (
     <div className='space-y-4'>
-      <Card className='space-y-2 border-[var(--color-panel-border)] bg-[var(--color-panel)]'>
-        <h1 className='font-heading text-5xl text-[var(--color-text-strong)]'>
-          AI <span className='text-[var(--color-primary)]'>Interpreter</span>
-        </h1>
-        <p className='text-[var(--color-muted)]'>
-          Interpreting <Link href={routes.result(result.id)} className='font-semibold text-[var(--color-text)] underline'>{result.testTitle}</Link>: {result.pattern}.
-        </p>
-        <p className='text-xs text-[var(--color-muted)]'>
-          Only the result summary is sent to Groq — test name, score, range and subscales. Your individual answers, name and notes never leave this device.
-        </p>
+      <Card className='flex flex-col gap-5 border-[var(--color-panel-border)] bg-[var(--color-panel)] sm:p-6 lg:flex-row lg:items-start lg:justify-between'>
+        <div className='min-w-0 space-y-2'>
+          <h1 className='font-heading text-5xl text-[var(--color-text-strong)]'>
+            AI <span className='text-[var(--color-primary)]'>Interpreter</span>
+          </h1>
+          <p className='text-[var(--color-muted)]'>
+            Interpreting <Link href={routes.result(result.id)} className='font-semibold text-[var(--color-text)] underline'>{result.testTitle}</Link>: {result.pattern}.
+          </p>
+          <p className='text-xs text-[var(--color-muted)]'>
+            A gentle explanation starts automatically. Only the result summary is sent to Groq — test name, score, range and subscales. Your individual answers, name and notes never leave this device.
+          </p>
+        </div>
+        <Button className='h-auto min-h-10 shrink-0 self-start whitespace-normal text-start lg:max-w-72' onClick={() => ai.mutate({ mode, context })} disabled={ai.isPending}>
+          <Sparkles size={14} className='shrink-0' />
+          {ai.isPending ? 'Interpreting…' : `Generate: ${modeTitle.toLowerCase()}`}
+        </Button>
       </Card>
 
       {result.crisisSignal ? <CrisisResourceCard signal={result.crisisSignal} /> : null}
 
       <ModeSelector modes={modes} active={mode} onChange={setMode} />
 
-      <Card className='space-y-4 border-[var(--color-panel-border)] bg-[var(--color-panel)]'>
-        <Button onClick={() => ai.mutate({ mode, context })} disabled={ai.isPending}>
-          <Sparkles size={14} />
-          {ai.isPending ? 'Interpreting…' : `Generate: ${modeTitle.toLowerCase()}`}
-        </Button>
-        {ai.isError ? <p className='text-sm text-[var(--color-danger-text)]'>{ai.error.message}</p> : null}
-        {ai.data ? (
+      <Card className='space-y-4 border-[var(--color-panel-border)] bg-[var(--color-panel)] sm:p-6' aria-busy={ai.isPending}>
+        <h2 className='font-heading text-2xl text-[var(--color-text-strong)]'>{responseTitle}</h2>
+        {ai.isPending ? <p role='status' className='animate-pulse text-sm text-[var(--color-muted)]'>Preparing your interpretation…</p> : null}
+        {ai.isError ? <p role='alert' className='text-sm text-[var(--color-danger-text)]'>{ai.error.message} Use Generate to try again.</p> : null}
+        {ai.data && !ai.isPending && !ai.isError ? (
           <>
-            <div className='whitespace-pre-wrap rounded-[1.2rem] bg-[var(--color-surface-soft)] p-4 text-sm leading-7 text-[var(--color-text)]'>{ai.data}</div>
+            <AIMarkdown className='rounded-[1.2rem] bg-[var(--color-surface-soft)] p-4 text-[var(--color-text)] sm:p-6'>{ai.data}</AIMarkdown>
             <Button
               variant='secondary'
               disabled={savedFor === ai.data}
@@ -84,11 +107,11 @@ export function AIInterpreterPage({ resultId }: { resultId?: string }) {
                 saveThought({
                   id: `thought-${Date.now()}`,
                   userId: 'local-user',
-                  title: `${result.testTitle} · ${modeTitle}`,
+                  title: `${result.testTitle} · ${responseTitle}`,
                   content: ai.data,
                   sourceType: 'ai',
                   sourceId: result.id,
-                  tags: [modeTitle.toLowerCase()],
+                  tags: [responseTitle.toLowerCase()],
                   createdAt: new Date().toISOString(),
                 });
                 setSavedFor(ai.data);

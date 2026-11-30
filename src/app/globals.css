@@ -102,6 +102,15 @@ button {
   font-family: var(--font-body);
 }
 
+button:not(:disabled),
+a[href],
+summary,
+select:not(:disabled),
+input:is([type='radio'], [type='checkbox'], [type='range']):not(:disabled),
+[role='button']:not([aria-disabled='true']) {
+  cursor: pointer;
+}
+
 .ai-markdown { overflow-wrap: anywhere; }
 .ai-markdown > * + * { margin-top: 1rem; }
 .ai-markdown :is(h1, h2, h3, h4, h5, h6) { font-weight: 600; line-height: 1.4; color: var(--color-text-strong); }

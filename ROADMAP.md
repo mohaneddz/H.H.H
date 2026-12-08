@@ -135,7 +135,7 @@ Every tool on `/reflection-tools` is currently just a title card. Make each one 
 - 🚧 Arabic and French locales with RTL — locale switcher, `lang`/`dir` before first paint, Noto Sans Arabic, logical spacing so layouts mirror; nav, footer and home page translated. Still English: every other page's UI copy, tools, results copy, and all questionnaires and articles (clinical screeners need validated official translations — a notice says so in FR/AR)
 
 ### Phase 6 — Quality
-- 🚧 Unit tests for the scoring engine. Every published instrument gets a fixture with a known expected score and band (Vitest set up; PHQ-9, PSS-10, Rosenberg, DASS-21, C-SSRS, MDQ, IPIP-NEO-120, Big Five and check-in helpers covered — GAD, AUDIT, WHO-5, PCL-5 still to add)
+- ✅ Unit tests for the scoring engine. Every published instrument has a fixture with a known expected score and band, including mixed answers on each side of every cutoff for PHQ-8/2, GAD-7/2, AUDIT, AUDIT-C, WHO-5, PCL-5 (with cluster attribution) and SWLS
 - ⬜ Playwright smoke flows: take a test → result → save → dashboard; check-in; export/import
 - ✅ Accessible choice controls: radio semantics, keyboard arrows, visible filled state (B12)
 - ⬜ `prefers-color-scheme` default (B18)

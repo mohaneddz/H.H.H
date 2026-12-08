@@ -40,6 +40,31 @@ This is an informational, non-clinical reflection tool. It does not diagnose, tr
 
 Commercial, copyrighted clinical instruments (MMPI, WAIS, MBTI, Rorschach scoring systems, TAT, and similar) exist in the data model only as metadata placeholders with no item content, and are hidden from the catalog until they can be properly licensed. The Rorschach plates themselves are public domain and appear, unscored, in the inkblot reflection.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/01_home.webp" width="260"/><br/>Home</td>
+    <td align="center"><img src="screenshots/02_dashboard.webp" width="260"/><br/>Dashboard</td>
+    <td align="center"><img src="screenshots/03_check_in.webp" width="260"/><br/>Check In</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/04_tests.webp" width="260"/><br/>Tests</td>
+    <td align="center"><img src="screenshots/05_reflection_tools.webp" width="260"/><br/>Reflection Tools</td>
+    <td align="center"><img src="screenshots/06_ai_interpreter.webp" width="260"/><br/>AI Interpreter</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/07_saved_thoughts.webp" width="260"/><br/>Saved Thoughts</td>
+    <td align="center"><img src="screenshots/08_collections.webp" width="260"/><br/>Collections</td>
+    <td align="center"><img src="screenshots/09_learn.webp" width="260"/><br/>Learn</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/10_results.webp" width="260"/><br/>Results</td>
+    <td align="center"><img src="screenshots/11_about.webp" width="260"/><br/>About</td>
+    <td align="center"><img src="screenshots/12_test_session.webp" width="260"/><br/>Test Session</td>
+  </tr>
+</table>
+
 ## Routes
 
 - `/` — landing

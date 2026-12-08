@@ -102,6 +102,9 @@ Every tool on `/reflection-tools` is currently just a title card. Make each one 
 - ✅ **Habit loop analyzer**: cue / routine / reward → redesigned loop
 - ✅ **Energy drain finder**: tag people, tasks and places as draining or charging, then summarise
 - ✅ Each tool saves its output to Saved thoughts with `sourceType: 'tool'`
+- ✅ Overthinking unpacker and "Why do I feel this?" rebuilt as interactive tools (control circles, evidence balance, worry window; emotion tiles, body map, suggested needs) instead of question lists
+- ⬜ Conflict reflection and habit loop analyzer are still question lists; rebuild them the same way
+- ✅ Inkblot reflection: Rorschach's ten public-domain 1921 plates, tap-to-locate, card turning, reaction time per card; unscored by design
 
 ### Phase 3 — Tracking and insight
 - ✅ `/results` history list with delete, grouped by test
@@ -138,6 +141,7 @@ Every tool on `/reflection-tools` is currently just a title card. Make each one 
 - ✅ Unit tests for the scoring engine. Every published instrument has a fixture with a known expected score and band, including mixed answers on each side of every cutoff for PHQ-8/2, GAD-7/2, AUDIT, AUDIT-C, WHO-5, PCL-5 (with cluster attribution) and SWLS
 - ⬜ Playwright smoke flows: take a test → result → save → dashboard; check-in; export/import
 - ✅ Accessible choice controls: radio semantics, keyboard arrows, visible filled state (B12)
+- ✅ Answer timing: visible-time duration, per-question latency and changed answers on every result, with a rushed-run notice under 2 s/item
 - ⬜ `prefers-color-scheme` default (B18)
 - ⬜ PWA/offline (the app already works without a server)
 - ⬜ Content-Security-Policy headers

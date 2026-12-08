@@ -14,6 +14,7 @@ export const reflectionToolsData: ReflectionTool[] = [
   { id: 'conflict-reflection', title: 'Conflict reflection', description: 'Prepare for, or debrief, a difficult conversation.', minutes: 6 },
   { id: 'habit-loop-analyzer', title: 'Habit loop analyzer', description: 'Spot cue, routine and reward, then redesign the loop.', minutes: 5 },
   { id: 'energy-drain-finder', title: 'Energy drain finder', description: 'Map what drains you and what charges you back up.', minutes: 6 },
+  { id: 'inkblot-reflection', title: 'Inkblot reflection', description: "Say what you see in Rorschach's ten original inkblots, then see how you went through them.", minutes: 10 },
 ];
 
 export interface EmotionFamily {

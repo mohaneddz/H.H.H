@@ -1,3 +1,5 @@
+import { needs } from '@/utils/reflection/feelings';
+
 export interface ReflectionTool {
   id: string;
   title: string;
@@ -120,34 +122,8 @@ export interface PromptSequence {
   closing: string;
 }
 
-const needs = ['Rest', 'Connection', 'Safety', 'Respect', 'Autonomy', 'Clarity', 'Recognition', 'Fairness', 'Space', 'Support', 'Play', 'Meaning'];
 
 export const promptSequences: PromptSequence[] = [
-  {
-    toolId: 'overthinking-unpacker',
-    closing: 'Thoughts are guesses, not facts. You can come back to this one later.',
-    steps: [
-      { id: 'thought', label: 'What thought keeps looping?', kind: 'longText', placeholder: 'Write it exactly as it sounds in your head.' },
-      { id: 'prediction', label: 'What is it predicting will happen?', kind: 'text', placeholder: 'If this is true, then…' },
-      { id: 'pattern', label: 'Does it follow a familiar pattern?', helper: 'Pick any that fit.', kind: 'multi', options: ['Catastrophising', 'Mind reading', 'All-or-nothing', 'Fortune telling', 'Should statements', 'Personalising', 'Rehearsing a conversation', 'None of these'] },
-      { id: 'evidenceFor', label: 'Evidence that supports it', kind: 'longText', placeholder: 'Facts only — what actually happened?' },
-      { id: 'evidenceAgainst', label: 'Evidence that does not fit', kind: 'longText', placeholder: 'What would a fair friend point out?' },
-      { id: 'control', label: 'How much of this is in your control?', kind: 'choice', options: ['Most of it', 'Some of it', 'Very little'] },
-      { id: 'nextStep', label: 'One action, or one thing to let go of', kind: 'text', placeholder: 'Send the message / park it until Friday / …' },
-    ],
-  },
-  {
-    toolId: 'why-feel-this',
-    closing: 'Feelings point at needs. Meeting the need, even a little, usually helps more than arguing with the feeling.',
-    steps: [
-      { id: 'trigger', label: 'What happened just before the feeling showed up?', kind: 'longText', placeholder: 'Where were you, who was there, what was said?' },
-      { id: 'emotion', label: 'What are you feeling?', kind: 'multi', options: ['Anxious', 'Sad', 'Angry', 'Ashamed', 'Lonely', 'Overwhelmed', 'Disappointed', 'Jealous', 'Numb', 'Restless'] },
-      { id: 'intensity', label: 'How strong is it right now?', kind: 'scale' },
-      { id: 'body', label: 'Where do you notice it in your body?', kind: 'multi', optional: true, options: ['Chest', 'Throat', 'Stomach', 'Shoulders', 'Jaw', 'Head', 'Hands', 'Nowhere obvious'] },
-      { id: 'need', label: 'What might you need?', kind: 'multi', options: needs },
-      { id: 'tinyStep', label: 'One tiny step toward that need', kind: 'text', placeholder: 'Something you could do in the next hour.' },
-    ],
-  },
   {
     toolId: 'conflict-reflection',
     closing: 'Repair matters more than getting every word right.',
@@ -158,7 +134,7 @@ export const promptSequences: PromptSequence[] = [
         steps: [
           { id: 'situation', label: 'What is the conversation about?', kind: 'longText' },
           { id: 'goal', label: 'What outcome would feel good enough?', kind: 'text', placeholder: 'Not perfect — good enough.' },
-          { id: 'myNeed', label: 'What do you need from it?', kind: 'multi', options: needs },
+          { id: 'myNeed', label: 'What do you need from it?', kind: 'multi', options: [...needs] },
           { id: 'theirView', label: 'How might they see it?', kind: 'longText', placeholder: 'Their best-case reasoning, not the worst.' },
           { id: 'opening', label: 'Your first sentence', kind: 'text', placeholder: 'I would like to talk about… because…' },
           { id: 'boundary', label: 'What will you not accept?', kind: 'text', optional: true },

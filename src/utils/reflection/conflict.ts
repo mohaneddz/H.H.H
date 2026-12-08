@@ -20,12 +20,12 @@ export function commonNeeds(mine: string[], theirs: string[]): string[] {
 }
 
 const blamePatterns: Array<{ pattern: RegExp; word: string; instead: string }> = [
-  { pattern: /\balways\b/i, word: 'always', instead: 'name the one time you mean' },
-  { pattern: /\bnever\b/i, word: 'never', instead: 'name the one time you mean' },
+  { pattern: /\balways\b/i, word: 'always', instead: 'naming the one time you mean' },
+  { pattern: /\bnever\b/i, word: 'never', instead: 'naming the one time you mean' },
   { pattern: /\byou made me\b/i, word: 'you made me', instead: '"I felt…"' },
   { pattern: /\byou should\b/i, word: 'you should', instead: '"Would you be willing to…"' },
-  { pattern: /\byou don'?t care\b/i, word: "you don't care", instead: 'describe what happened, not their motive' },
-  { pattern: /\bwhy do you\b/i, word: 'why do you', instead: 'a question that is not an accusation' },
+  { pattern: /\byou don'?t care\b/i, word: "you don't care", instead: 'describing what happened, not their motive' },
+  { pattern: /\bwhy do you\b/i, word: 'why do you', instead: 'asking a question that is not an accusation' },
 ];
 
 export function findBlameWords(text: string) {

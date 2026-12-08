@@ -17,6 +17,7 @@ import { Progress } from '@/components/ui/progress';
 import { usePersonalData } from '@/hooks/usePersonalData';
 import { routes } from '@/config/routes';
 import { scoreTestForDefinition, toResultSummaryFromBreakdown } from '@/utils/scoring';
+import { createAnswerClock } from '@/utils/timing';
 import { CrisisResourceList, CrisisShortLine } from '@/components/common/crisisResourceList';
 import type { TestDefinition, TestQuestion } from '@/types/test';
 import type { AnswerValue } from '@/types/common';
@@ -124,6 +125,8 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
   const draft = useMemo(() => drafts.find((item) => item.slug === test.slug), [drafts, test.slug]);
   const hasRestoredDraftRef = useRef(false);
   const hasEnabledAutosaveRef = useRef(false);
+  const resumedFromDraftRef = useRef(false);
+  const [clock] = useState(() => createAnswerClock());
 
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, AnswerValue>>({});
@@ -144,6 +147,7 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
   }, [saveDraft, test.slug]);
 
   const setAnswer = (questionId: string, value: AnswerValue) => {
+    if (answers[questionId] !== value) clock.answer(questionId);
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
   };
 
@@ -167,6 +171,7 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
   const onToggleMulti = (questionId: string, optionValue: string, question: TestQuestion) => {
     const existing = Array.isArray(answers[questionId]) ? [...(answers[questionId] as string[])] : [];
     const has = existing.includes(optionValue);
+    clock.answer(questionId);
 
     if (has) {
       const next = existing.filter((value) => value !== optionValue);
@@ -193,6 +198,7 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
     hasRestoredDraftRef.current = true;
     const timer = window.setTimeout(() => {
       if (draft) {
+        resumedFromDraftRef.current = Object.keys(draft.answers ?? {}).length > 0;
         setIndex(draft.index ?? 0);
         setAnswers(draft.answers ?? {});
         setMode(draft.mode ?? 'full');
@@ -217,8 +223,23 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
     persistDraft(answers, safeIndex, mode);
   }, [answers, isDraftReady, mode, persistDraft, safeIndex]);
 
+  useEffect(() => {
+    if (!started || !isDraftReady) return;
+
+    const sync = () => (document.visibilityState === 'visible' ? clock.resume() : clock.pause());
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      document.removeEventListener('visibilitychange', sync);
+      clock.pause();
+    };
+  }, [clock, isDraftReady, started]);
+
   const finishTest = () => {
-    const result = toResultSummaryFromBreakdown(test, score, answers);
+    const result = {
+      ...toResultSummaryFromBreakdown(test, score, answers),
+      timing: clock.snapshot(resumedFromDraftRef.current),
+    };
     saveResult(result);
     clearDraft(test.slug);
     router.push(routes.result(result.id));

@@ -1,5 +1,3 @@
-import { needs } from '@/utils/reflection/feelings';
-
 export interface ReflectionTool {
   id: string;
   title: string;
@@ -100,69 +98,4 @@ export const valueOptions = [
   'Family', 'Freedom', 'Friendship', 'Growth', 'Health', 'Honesty', 'Humility', 'Independence', 'Justice',
   'Kindness', 'Knowledge', 'Leadership', 'Learning', 'Loyalty', 'Mastery', 'Peace', 'Purpose', 'Recognition',
   'Responsibility', 'Security', 'Service', 'Simplicity', 'Stability', 'Wealth', 'Wisdom',
-];
-
-export type PromptStepKind = 'text' | 'longText' | 'choice' | 'multi' | 'scale';
-
-export interface PromptStep {
-  id: string;
-  label: string;
-  helper?: string;
-  kind: PromptStepKind;
-  options?: string[];
-  placeholder?: string;
-  optional?: boolean;
-}
-
-export interface PromptSequence {
-  toolId: string;
-  /** Optional named paths, e.g. before vs after a conversation. */
-  variants?: Array<{ id: string; label: string; steps: PromptStep[] }>;
-  steps?: PromptStep[];
-  closing: string;
-}
-
-
-export const promptSequences: PromptSequence[] = [
-  {
-    toolId: 'conflict-reflection',
-    closing: 'Repair matters more than getting every word right.',
-    variants: [
-      {
-        id: 'before',
-        label: 'Before a conversation',
-        steps: [
-          { id: 'situation', label: 'What is the conversation about?', kind: 'longText' },
-          { id: 'goal', label: 'What outcome would feel good enough?', kind: 'text', placeholder: 'Not perfect — good enough.' },
-          { id: 'myNeed', label: 'What do you need from it?', kind: 'multi', options: [...needs] },
-          { id: 'theirView', label: 'How might they see it?', kind: 'longText', placeholder: 'Their best-case reasoning, not the worst.' },
-          { id: 'opening', label: 'Your first sentence', kind: 'text', placeholder: 'I would like to talk about… because…' },
-          { id: 'boundary', label: 'What will you not accept?', kind: 'text', optional: true },
-        ],
-      },
-      {
-        id: 'after',
-        label: 'After a conversation',
-        steps: [
-          { id: 'happened', label: 'What happened, in plain facts?', kind: 'longText' },
-          { id: 'feltDuring', label: 'How did you feel during it?', kind: 'multi', options: ['Heard', 'Dismissed', 'Defensive', 'Calm', 'Angry', 'Hurt', 'Relieved', 'Confused'] },
-          { id: 'wentWell', label: 'What went better than expected?', kind: 'text' },
-          { id: 'myPart', label: 'What was your part, honestly?', kind: 'longText' },
-          { id: 'repair', label: 'Is there anything to repair or follow up?', kind: 'text', optional: true },
-        ],
-      },
-    ],
-  },
-  {
-    toolId: 'habit-loop-analyzer',
-    closing: 'Keep the cue and the reward, change only the routine — that is the part you can actually swap.',
-    steps: [
-      { id: 'habit', label: 'Which habit do you want to look at?', kind: 'text', placeholder: 'Scrolling in bed, snacking at 4pm, …' },
-      { id: 'cue', label: 'Cue: what usually sets it off?', kind: 'multi', options: ['A time of day', 'A place', 'A feeling', 'Other people', 'Finishing something', 'Boredom', 'Tiredness'] },
-      { id: 'cueDetail', label: 'Describe the cue more precisely', kind: 'text', optional: true },
-      { id: 'reward', label: 'Reward: what does the habit give you?', kind: 'multi', options: ['Relief', 'Distraction', 'Comfort', 'Energy', 'Connection', 'A break', 'Pleasure', 'Avoiding something'] },
-      { id: 'newRoutine', label: 'A new routine that gives a similar reward', kind: 'text', placeholder: 'Five minutes outside, a glass of water, texting a friend…' },
-      { id: 'plan', label: 'Write it as a plan', helper: 'When [cue], I will [new routine].', kind: 'text', placeholder: 'When I get into bed, I will put my phone on the desk and read two pages.' },
-    ],
-  },
 ];

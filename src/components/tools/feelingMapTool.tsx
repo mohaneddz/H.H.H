@@ -4,6 +4,7 @@ import { Fragment, useState, type ReactNode } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { SaveToThoughtsButton } from '@/components/tools/saveToThoughtsButton';
+import { ToolStep } from '@/components/tools/toolStep';
 import { emotionFamilies } from '@/data/reflectionTools';
 import { cn } from '@/utils/cn';
 import {
@@ -33,21 +34,6 @@ const bodyShapes: Array<{ region: BodyRegionId; shape: ReactNode }> = [
   { region: 'hands', shape: <><circle cx='47' cy='238' r='14' /><circle cx='153' cy='238' r='14' /></> },
   { region: 'legs', shape: <><rect x='70' y='228' width='28' height='140' rx='14' /><rect x='102' y='228' width='28' height='140' rx='14' /></> },
 ];
-
-function Step({ number, title, hint, children }: { number: number; title: string; hint?: string; children: ReactNode }) {
-  return (
-    <Card className='space-y-4 p-5'>
-      <div className='flex items-baseline gap-3'>
-        <span className='font-heading text-3xl text-[var(--color-primary)]'>{number}</span>
-        <div>
-          <h2 className='font-heading text-2xl text-[var(--color-text-strong)]'>{title}</h2>
-          {hint ? <p className='text-sm text-[var(--color-muted)]'>{hint}</p> : null}
-        </div>
-      </div>
-      {children}
-    </Card>
-  );
-}
 
 function BodyMap({ body, color, onTap }: { body: Partial<Record<BodyRegionId, Intensity>>; color: string; onTap: (region: BodyRegionId) => void }) {
   return (
@@ -107,11 +93,11 @@ export function FeelingMapTool() {
 
   return (
     <div className='space-y-4'>
-      <Step number={1} title='What just happened?' hint='A few words is enough: where you were, who was there, what was said.'>
+      <ToolStep number={1} title='What just happened?' hint='A few words is enough: where you were, who was there, what was said.'>
         <input value={trigger} onChange={(event) => setTrigger(event.target.value)} placeholder='My friend cancelled again an hour before' maxLength={160} aria-label='What happened' className={inputClass} />
-      </Step>
+      </ToolStep>
 
-      <Step number={2} title='Name the feeling' hint='Pick a family, then the word that fits best. More than one is normal.'>
+      <ToolStep number={2} title='Name the feeling' hint='Pick a family, then the word that fits best. More than one is normal.'>
         <div className='grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6'>
           {emotionFamilies.map((family) => {
             const count = feelings.filter((feeling) => feeling.familyId === family.id).length;
@@ -158,9 +144,9 @@ export function FeelingMapTool() {
               })}
           </div>
         ) : null}
-      </Step>
+      </ToolStep>
 
-      <Step number={3} title='Find it in your body' hint='Tap where you notice it. Tap again to make it stronger; a fourth tap clears it.'>
+      <ToolStep number={3} title='Find it in your body' hint='Tap where you notice it. Tap again to make it stronger; a fourth tap clears it.'>
         <div className='grid items-center gap-4 md:grid-cols-[auto_minmax(0,1fr)]'>
           <BodyMap body={body} color={bodyColor} onTap={(region) => setBody((prev) => ({ ...prev, [region]: cycleIntensity(prev[region] ?? 0) }))} />
           <div className='space-y-2 text-sm text-[var(--color-muted)]'>
@@ -177,9 +163,9 @@ export function FeelingMapTool() {
             )}
           </div>
         </div>
-      </Step>
+      </ToolStep>
 
-      <Step number={4} title='What might you need?' hint={suggested.length ? 'Needs that often sit under what you picked are marked first.' : 'Pick a feeling above to get suggestions, or choose directly.'}>
+      <ToolStep number={4} title='What might you need?' hint={suggested.length ? 'Needs that often sit under what you picked are marked first.' : 'Pick a feeling above to get suggestions, or choose directly.'}>
         <div className='grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4'>
           {orderedNeeds.map((need) => {
             const active = chosenNeeds.includes(need);
@@ -200,9 +186,9 @@ export function FeelingMapTool() {
             );
           })}
         </div>
-      </Step>
+      </ToolStep>
 
-      <Step number={5} title='One tiny step' hint='Something you could do in the next hour. Tap an idea or write your own.'>
+      <ToolStep number={5} title='One tiny step' hint='Something you could do in the next hour. Tap an idea or write your own.'>
         {chosenNeeds.length ? (
           <div className='space-y-2'>
             {chosenNeeds.map((need) => (
@@ -226,7 +212,7 @@ export function FeelingMapTool() {
           </div>
         ) : null}
         <input value={step} onChange={(event) => setStep(event.target.value)} placeholder='Text my friend that I was looking forward to it' maxLength={160} aria-label='Your tiny step' className={inputClass} />
-      </Step>
+      </ToolStep>
 
       <Card className='space-y-4 p-5'>
         <p className='text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'>The chain</p>

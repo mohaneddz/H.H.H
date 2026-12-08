@@ -103,7 +103,7 @@ Every tool on `/reflection-tools` is currently just a title card. Make each one 
 - ✅ **Energy drain finder**: tag people, tasks and places as draining or charging, then summarise
 - ✅ Each tool saves its output to Saved thoughts with `sourceType: 'tool'`
 - ✅ Overthinking unpacker and "Why do I feel this?" rebuilt as interactive tools (control circles, evidence balance, worry window; emotion tiles, body map, suggested needs) instead of question lists
-- ⬜ Conflict reflection and habit loop analyzer are still question lists; rebuild them the same way
+- ✅ Conflict reflection and habit loop analyzer rebuilt the same way; the question-list engine is gone
 - ✅ Inkblot reflection: Rorschach's ten public-domain 1921 plates, tap-to-locate, card turning, reaction time per card; unscored by design
 
 ### Phase 3 — Tracking and insight

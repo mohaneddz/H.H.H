@@ -21,10 +21,12 @@ This is an informational, non-clinical reflection tool. It does not diagnose, tr
   - Personality: IPIP Big Five (50 and 100 item), IPIP-NEO (120 and 300 item), IPIP Personality Scales curated pack
   - Well-being: Satisfaction With Life Scale (SWLS)
   - 15 original, non-clinical reflection tests written for this app (attachment patterns, overthinking, burnout check, values clarity, emotional awareness, social battery, motivation style, habit system, self-worth, career interests, thinking style, decision-making style, conflict style, connection preferences, inner critic) — each with its own items, domains, descriptions and tips
-- **Honest scoring** — every test declares whether a higher score is better, worse or neutral, so a high stress score never reads as good news. Screeners show your score on an interactive band scale; the Big Five, IPIP-NEO-120 (5 domains, 30 facets, published reverse keys) and the IPIP scale pack show a per-trait profile instead of a meaningless grand total. Scoring is covered by Vitest unit tests.
+- **Honest scoring** — every test declares whether a higher score is better, worse or neutral, so a high stress score never reads as good news. Screeners show your score on an interactive band scale; the Big Five, IPIP-NEO-120 (5 domains, 30 facets, published reverse keys) and the IPIP scale pack show a per-trait profile instead of a meaningless grand total. Every runnable screener has unit-test fixtures on both sides of each published cutoff.
 - **Crisis-aware result handling** — high-risk screeners (C-SSRS, PHQ-9 item 9, PCL-5, MDQ) surface dedicated safety messaging in results rather than a plain score.
 - **Results history** — every finished test is kept at `/results`, retakes are charted over time, and any result can be deleted.
-- **Interactive reflection tools** — an SVG emotion wheel, a values sorter with drag-to-rank, a weighted decision matrix, an energy drain map, and guided flows for overthinking, "why do I feel this?", conflict prep/debrief and habit loops. Anything you make can be saved to your thoughts.
+- **Answer timing** — every test records how long it took (only while the page is on screen), the time before each first answer and how often answers were changed. Results show the slowest questions and flag a run averaging under two seconds per item as possibly rushed.
+- **Interactive reflection tools** — an SVG emotion wheel, a values sorter with drag-to-rank, a weighted decision matrix, an energy drain map, an overthinking unpacker (sort pieces into control circles, weigh evidence on a tilting balance, then act or park it in a timed worry window), a feelings map (emotion tiles, a tappable body map, suggested needs and tiny steps), and guided flows for conflict prep/debrief and habit loops. Anything you make can be saved to your thoughts.
+- **Inkblot reflection** — Rorschach's ten original 1921 plates (public domain). Mark where you see something, turn the card, and see your time to first answer per card, colour vs grey cards and whole vs part answers. Deliberately unscored: a real Rorschach needs a trained examiner and a licensed scoring system.
 - **Local-first privacy model** — identity (name, avatar, accent) and all data (test results, check-ins, saved thoughts, in-progress tests) live only in `localStorage`. No accounts, no sign-in, no backend database. JSON export, merge-import of a previous export, and one-step erase are built in.
 - **Optional AI interpretation** — six interpretation modes plus a follow-up chat (`/api/ai/interpret`, `/api/ai/chat`). Only a zod-validated result summary is sent to Groq (test, score, range, subscales, crisis flag) — never individual answers, names or notes — and only when the user asks.
 - **Check-ins and dashboard** — seven-slider daily check-in with a rule-based read, streaks, 7/30/365-day trend charts (dependency-free SVG) and editable history; the dashboard brings together weekly averages, trends, the latest result per test and recent thoughts.
@@ -36,7 +38,7 @@ This is an informational, non-clinical reflection tool. It does not diagnose, tr
 
 ### Not (yet) available
 
-Commercial, copyrighted clinical instruments (MMPI, WAIS, MBTI, Rorschach, TAT, and similar) exist in the data model only as metadata placeholders with no item content, and are hidden from the catalog until they can be properly licensed.
+Commercial, copyrighted clinical instruments (MMPI, WAIS, MBTI, Rorschach scoring systems, TAT, and similar) exist in the data model only as metadata placeholders with no item content, and are hidden from the catalog until they can be properly licensed. The Rorschach plates themselves are public domain and appear, unscored, in the inkblot reflection.
 
 ## Routes
 
@@ -46,7 +48,7 @@ Commercial, copyrighted clinical instruments (MMPI, WAIS, MBTI, Rorschach, TAT, 
 - `/ai-interpreter` — Groq-powered interpretation and follow-up chat for a result
 - `/check-in` — daily check-ins, trends and history
 - `/dashboard` — streaks, averages, trends and latest results
-- `/reflection-tools`, `/reflection-tools/[id]` — the eight interactive tools
+- `/reflection-tools`, `/reflection-tools/[id]` — the nine interactive tools
 - `/collections` — grouped/curated sets of tests
 - `/learn` — informational articles
 - `/saved-thoughts` — free-form saved notes
@@ -68,7 +70,7 @@ Commercial, copyrighted clinical instruments (MMPI, WAIS, MBTI, Rorschach, TAT, 
 
 ## Status
 
-Actively developed — see [ROADMAP.md](ROADMAP.md) for the full audit, bug list and phased plan. Scoring correctness, interactive tools, tracking and the AI rework are done; Phase 5 (content) is mostly done; still open are a few instruments waiting on licence checks, confirmed crisis numbers for Algeria/Morocco/Tunisia, and translating the rest of the UI. Phase 6 (quality) is next. The commercial personality/clinical instruments remain gated pending licensing.
+Actively developed — see [ROADMAP.md](ROADMAP.md) for the full audit, bug list and phased plan. Scoring correctness, interactive tools, tracking and the AI rework are done; Phase 5 (content) is mostly done; still open are a few instruments waiting on licence checks, confirmed crisis numbers for Algeria/Morocco/Tunisia, and translating the rest of the UI. Phase 6 (quality) is under way: scoring fixtures and answer timing are done; Playwright flows, CSP headers and the system theme default are still open. The commercial personality/clinical instruments remain gated pending licensing.
 
 ## Setup
 

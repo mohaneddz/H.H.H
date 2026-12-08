@@ -3,8 +3,8 @@
 import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
 import { Pause, Plus, Timer, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { SaveToThoughtsButton } from '@/components/tools/saveToThoughtsButton';
+import { ToolStep } from '@/components/tools/toolStep';
 import { cn } from '@/utils/cn';
 import {
   cycleWeight,
@@ -37,21 +37,6 @@ function AddField({ placeholder, label, onAdd }: { placeholder: string; label: s
         <Plus size={14} />
       </Button>
     </form>
-  );
-}
-
-function StepCard({ number, title, hint, children }: { number: number; title: string; hint: string; children: ReactNode }) {
-  return (
-    <Card className='space-y-4 p-5'>
-      <div className='flex items-baseline gap-3'>
-        <span className='font-heading text-3xl text-[var(--color-primary)]'>{number}</span>
-        <div>
-          <h2 className='font-heading text-2xl text-[var(--color-text-strong)]'>{title}</h2>
-          <p className='text-sm text-[var(--color-muted)]'>{hint}</p>
-        </div>
-      </div>
-      {children}
-    </Card>
   );
 }
 
@@ -291,7 +276,7 @@ export function OverthinkingTool() {
 
   return (
     <div className='space-y-4'>
-      <StepCard number={1} title='Catch the thought' hint='Write it exactly as it sounds in your head.'>
+      <ToolStep number={1} title='Catch the thought' hint='Write it exactly as it sounds in your head.'>
         <input
           value={thought}
           onChange={(event) => setThought(event.target.value)}
@@ -300,9 +285,9 @@ export function OverthinkingTool() {
           aria-label='The looping thought'
           className={cn(inputClass, 'h-12 text-base')}
         />
-      </StepCard>
+      </ToolStep>
 
-      <StepCard number={2} title='Sort the pieces' hint='Break the situation into parts. Then tap a piece and tap a circle, or drag it there.'>
+      <ToolStep number={2} title='Sort the pieces' hint='Break the situation into parts. Then tap a piece and tap a circle, or drag it there.'>
         <AddField placeholder='Their reply, my tone, the deadline…' label='A piece of the situation' onAdd={(text) => setPieces((prev) => [...prev, { id: Date.now(), text, zone: null }])} />
         {unsorted.length ? (
           <div className='flex flex-wrap items-center gap-2'>
@@ -311,9 +296,9 @@ export function OverthinkingTool() {
           </div>
         ) : null}
         <ControlCircles pieces={pieces} selectedId={selectedId} onPlace={place} renderChip={chip} />
-      </StepCard>
+      </ToolStep>
 
-      <StepCard number={3} title='Weigh it' hint='Facts only. A heavier item counts for more; tap one to change its weight.'>
+      <ToolStep number={3} title='Weigh it' hint='Facts only. A heavier item counts for more; tap one to change its weight.'>
         <Balance evidence={evidence} />
         <p className='text-center text-sm text-[var(--color-muted)]'>{verdict}</p>
         <div className='grid gap-4 md:grid-cols-2'>
@@ -350,9 +335,9 @@ export function OverthinkingTool() {
             </div>
           ))}
         </div>
-      </StepCard>
+      </ToolStep>
 
-      <StepCard number={4} title='Spot the trap' hint='Tap any pattern you recognise in the thought.'>
+      <ToolStep number={4} title='Spot the trap' hint='Tap any pattern you recognise in the thought.'>
         <div className='grid gap-2 sm:grid-cols-2 lg:grid-cols-3'>
           {thinkingTraps.map((trap) => {
             const active = traps.includes(trap.label);
@@ -373,9 +358,9 @@ export function OverthinkingTool() {
             );
           })}
         </div>
-      </StepCard>
+      </ToolStep>
 
-      <StepCard number={5} title='Act or park it' hint='Do one thing about what you control. Give the rest a window.'>
+      <ToolStep number={5} title='Act or park it' hint='Do one thing about what you control. Give the rest a window.'>
         {controllable.length ? (
           <div className='flex flex-wrap items-center gap-2'>
             <span className='text-sm text-[var(--color-muted)]'>Start from:</span>
@@ -400,7 +385,7 @@ export function OverthinkingTool() {
           tags={['overthinking']}
           disabled={!thought.trim()}
         />
-      </StepCard>
+      </ToolStep>
     </div>
   );
 }

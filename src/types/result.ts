@@ -35,6 +35,24 @@ export interface TestResultSummary {
   keyPatterns?: PatternScore[];
   crisisSignal?: CrisisSignal;
   domains?: DomainResult[];
+  /** Results saved before 2026-12 have no timing. */
+  timing?: TestTiming;
+}
+
+export interface QuestionTiming {
+  questionId: string;
+  /** Visible time from the previous first answer (or the start) to this question's first answer. */
+  latencyMs: number;
+  /** How many times the answer was changed after it was first given. */
+  changes: number;
+}
+
+export interface TestTiming {
+  /** Time the page was visible while the test was open, in milliseconds. */
+  totalMs: number;
+  questions: QuestionTiming[];
+  /** Set when the test was finished from a saved draft, so time before the reload is missing. */
+  resumedFromDraft?: boolean;
 }
 
 export type AIInterpretationMode =

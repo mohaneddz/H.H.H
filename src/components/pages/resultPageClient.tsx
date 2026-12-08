@@ -11,6 +11,7 @@ import { ScoreHistoryCard } from '@/components/results/scoreHistoryCard';
 import { InsightCard } from '@/components/results/insightCard';
 import { CrisisResourceCard } from '@/components/results/crisisResourceCard';
 import { DomainBreakdownCard } from '@/components/results/domainBreakdownCard';
+import { AnswerTimingCard } from '@/components/results/answerTimingCard';
 import { EmptyState } from '@/components/common/emptyState';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { routes } from '@/config/routes';
@@ -85,6 +86,8 @@ export function ResultPageClient({ resultId }: { resultId: string }) {
       {result.domains?.length ? <DomainBreakdownCard domains={result.domains} direction={direction} /> : null}
 
       <ScoreHistoryCard attempts={attempts} currentId={result.id} />
+
+      {result.timing && test ? <AnswerTimingCard timing={result.timing} questions={test.questions} /> : null}
 
       <section className='grid gap-4 md:grid-cols-3'>
         <InsightCard title={isTraitProfile ? 'Most pronounced' : 'What stands out'}>

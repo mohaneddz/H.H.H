@@ -4,6 +4,8 @@
   H.H.H - Local-First Self-Reflection Platform
 </h1>
 
+**Documentation:** [docs.mohaned.space/hhh](https://docs.mohaned.space/hhh)
+
 
 **H.H.H** (Happy Healthy Human; package name `happy-healthy-human`) is a calm, local-first self-reflection app. It offers a catalog of clinical-style self-assessment screeners, informal reflection quizzes, and personality inventories, alongside check-ins and saved-thought journaling — all stored entirely in the browser. There are no accounts and no server-side data store; the only network call the app ever makes is an optional one to Groq for an AI-generated interpretation of a result.
 

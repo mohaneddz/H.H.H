@@ -2,6 +2,12 @@ import type { Dictionary } from '@/i18n/dictionary';
 
 /** Short labels held in constants: filters, ranges, grouped test titles and crisis lines. */
 export const labelStrings: Dictionary = {
+  "Privacy & safety": ["Confidentialité et sécurité", "الخصوصية والأمان"],
+  "Reflection tools": ["Outils de réflexion", "أدوات التأمّل"],
+  "Safety plan": ["Plan de sécurité", "خطة الأمان"],
+  "Test library": ["Bibliothèque de tests", "مكتبة الاختبارات"],
+  "Result": ["Résultat", "النتيجة"],
+  "Happy Healthy Human | Self-reflection tools": ["Happy Healthy Human | Outils de réflexion personnelle", "Happy Healthy Human | أدوات التأمّل الذاتي"],
   "7 days": ["7 jours", "7 أيام"],
   "30 days": ["30 jours", "30 يومًا"],
   "all": ["tout", "الكل"],

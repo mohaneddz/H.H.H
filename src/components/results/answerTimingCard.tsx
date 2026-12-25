@@ -6,10 +6,8 @@ import type { TestQuestion } from '@/types/test';
 import type { TestTiming } from '@/types/result';
 import { formatDuration, summariseTiming } from '@/utils/timing';
 import { Tx } from '@/i18n/translated';
-import { useLocale } from '@/i18n/useLocale';
 
 export function AnswerTimingCard({ timing, questions }: { timing: TestTiming; questions: TestQuestion[] }) {
-  const { tx } = useLocale();
   const summary = summariseTiming(timing);
   if (!summary.answered) return null;
 
@@ -50,7 +48,7 @@ export function AnswerTimingCard({ timing, questions }: { timing: TestTiming; qu
           <ol className='space-y-2'>
             {summary.slowest.map((question) => (
               <li key={question.questionId} className='flex items-baseline justify-between gap-3 text-sm'>
-                <span className='text-[var(--color-text-strong)]'>{tx(promptFor(question.questionId))}</span>
+                <span className='text-[var(--color-text-strong)]'>{promptFor(question.questionId)}</span>
                 <span className='flex-none tabular-nums text-[var(--color-muted)]'>{formatDuration(question.latencyMs)}</span>
               </li>
             ))}
@@ -60,7 +58,7 @@ export function AnswerTimingCard({ timing, questions }: { timing: TestTiming; qu
 
       <p className='text-xs text-[var(--color-muted)]'>
         <Tx>Only time with this page on screen is counted.</Tx>
-        {timing.resumedFromDraft ? ` ${tx('You finished this from a saved draft, so time spent before reopening it is missing.')}` : ''}
+        {timing.resumedFromDraft ? <> <Tx>You finished this from a saved draft, so time spent before reopening it is missing.</Tx></> : null}
       </p>
     </Card>
   );

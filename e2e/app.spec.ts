@@ -140,3 +140,18 @@ test('the AI routes reject bad input and report a missing key', async ({ request
   const context = { testTitle: 'Sample', pattern: 'Sample', meaning: 'Sample' };
   expect((await request.post('/api/ai/interpret', { data: { mode: 'explain-simply', context } })).status()).toBe(503);
 });
+
+test('screeners use their official wording, and others stay in English', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('happy-healthy-human.locale', 'ar'));
+  await page.goto('/tests/phq-9');
+  await expect(page).toHaveTitle('PHQ-9 | Happy Healthy Human');
+  await page.getByRole('button', { name: 'فهمت، تابع' }).click();
+  await expect(page.getByText('كم عانيت من المشاكل التالية خلال الأسبوعين الماضيين؟')).toBeVisible();
+  await answerAll(page, 'بعض الأيام');
+  await page.getByRole('button', { name: 'إرسال وعرض النتيجة' }).click();
+  await expect(page).toHaveURL(/\/results\/result-/);
+  await expect(page).toHaveTitle('النتيجة | Happy Healthy Human');
+
+  await page.goto('/tests/rosenberg-self-esteem-scale');
+  await expect(page.getByText('On the whole, I am satisfied with myself.')).toBeVisible();
+});

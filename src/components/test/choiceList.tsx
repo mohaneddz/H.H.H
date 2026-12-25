@@ -3,7 +3,6 @@
 import { Check } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import type { ChoiceOption } from '@/types/test';
-import { useLocale } from '@/i18n/useLocale';
 
 /**
  * One list for single-choice, likert, yes/no and multi-select questions.
@@ -22,7 +21,6 @@ export function ChoiceList({
   multiple?: boolean;
   label?: string;
 }) {
-  const { tx } = useLocale();
   const focusIndex = Math.max(0, options.findIndex((option) => selected.includes(option.value)));
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -37,7 +35,7 @@ export function ChoiceList({
   };
 
   return (
-    <div className='space-y-2' role={multiple ? 'group' : 'radiogroup'} aria-label={label ? tx(label) : undefined}>
+    <div className='space-y-2' role={multiple ? 'group' : 'radiogroup'} aria-label={label}>
       {options.map((option, index) => {
         const active = selected.includes(option.value);
         return (
@@ -57,7 +55,7 @@ export function ChoiceList({
             )}
           >
             <span>
-              <span>{tx(option.label)}</span>
+              <span>{option.label}</span>
               {option.helperText ? <span className='block text-xs text-[var(--color-muted)]'>{option.helperText}</span> : null}
             </span>
             <span

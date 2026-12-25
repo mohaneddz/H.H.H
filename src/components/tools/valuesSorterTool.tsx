@@ -8,6 +8,7 @@ import { ChipGroup } from '@/components/tools/chipGroup';
 import { SaveToThoughtsButton } from '@/components/tools/saveToThoughtsButton';
 import { valueOptions } from '@/data/reflectionTools';
 import { cn } from '@/utils/cn';
+import { Tx } from '@/i18n/translated';
 
 const maxPicks = 10;
 
@@ -71,7 +72,7 @@ export function ValuesSorterTool() {
           />
           <Button type='submit' variant='secondary' disabled={!custom.trim()}>
             <Plus size={14} />
-            Add
+            <Tx>Add</Tx>
           </Button>
         </form>
         <div className='flex justify-end'>
@@ -150,7 +151,7 @@ export function ValuesSorterTool() {
             }}
           >
             <RotateCcw size={14} />
-            Start over
+            <Tx>Start over</Tx>
           </Button>
         </div>
       </Card>

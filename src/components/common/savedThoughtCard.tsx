@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { routes } from '@/config/routes';
 import { formatDateTime } from '@/utils/formatting';
 import type { SavedThought } from '@/types/user';
+import { useLocale } from '@/i18n/useLocale';
+import { Tx } from '@/i18n/translated';
 
 const sourceLabels: Record<SavedThought['sourceType'], string> = {
   result: 'Test result',
@@ -26,6 +28,7 @@ function sourceHref(thought: SavedThought) {
 }
 
 export function SavedThoughtCard({ thought, onDelete }: { thought: SavedThought; onDelete?: (id: string) => void }) {
+  const { tx } = useLocale();
   const [confirming, setConfirming] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const href = sourceHref(thought);
@@ -34,7 +37,7 @@ export function SavedThoughtCard({ thought, onDelete }: { thought: SavedThought;
   return (
     <Card className='flex flex-col gap-3 border-[var(--color-panel-border)] bg-[var(--color-panel)]'>
       <div className='flex flex-wrap items-center gap-2'>
-        <span className='rounded-full bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-primary)]'>{sourceLabels[thought.sourceType]}</span>
+        <span className='rounded-full bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-primary)]'>{tx(sourceLabels[thought.sourceType])}</span>
         {thought.tags.map((tag) => (
           <span key={tag} className='rounded-full bg-[var(--color-surface-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-muted)]'>
             {tag}
@@ -47,7 +50,7 @@ export function SavedThoughtCard({ thought, onDelete }: { thought: SavedThought;
       ) : <p className={`whitespace-pre-wrap text-sm leading-7 text-[var(--color-muted)] ${isLong && !expanded ? 'line-clamp-6' : ''}`}>{thought.content}</p>}
       {isLong ? (
         <button type='button' onClick={() => setExpanded((value) => !value)} className='self-start text-xs font-semibold text-[var(--color-primary)]'>
-          {expanded ? 'Show less' : 'Show all'}
+          {expanded ? tx('Show less') : tx('Show all')}
         </button>
       ) : null}
       <div className='mt-auto flex flex-wrap items-center justify-between gap-2 pt-1'>
@@ -56,18 +59,18 @@ export function SavedThoughtCard({ thought, onDelete }: { thought: SavedThought;
           {href ? (
             <>
               {' · '}
-              <Link href={href} className='font-semibold text-[var(--color-primary)]'>Open source</Link>
+              <Link href={href} className='font-semibold text-[var(--color-primary)]'><Tx>Open source</Tx></Link>
             </>
           ) : null}
         </p>
         {onDelete ? (
           confirming ? (
             <span className='flex gap-1'>
-              <Button size='sm' variant='secondary' onClick={() => onDelete(thought.id)}>Delete</Button>
-              <Button size='sm' variant='ghost' onClick={() => setConfirming(false)}>Keep</Button>
+              <Button size='sm' variant='secondary' onClick={() => onDelete(thought.id)}><Tx>Delete</Tx></Button>
+              <Button size='sm' variant='ghost' onClick={() => setConfirming(false)}><Tx>Keep</Tx></Button>
             </span>
           ) : (
-            <Button size='sm' variant='ghost' aria-label={`Delete ${thought.title}`} onClick={() => setConfirming(true)}>
+            <Button size='sm' variant='ghost' aria-label={tx('Delete {title}', { title: thought.title })} onClick={() => setConfirming(true)}>
               <Trash2 size={14} />
             </Button>
           )

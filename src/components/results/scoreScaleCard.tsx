@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/utils/cn';
 import type { ScoreDirection, SeverityBand } from '@/types/test';
+import { useLocale } from '@/i18n/useLocale';
+import { Tx } from '@/i18n/translated';
 
 const scaleColors = ['var(--color-scale-1)', 'var(--color-scale-2)', 'var(--color-scale-3)', 'var(--color-scale-4)', 'var(--color-scale-5)'];
 
@@ -35,6 +37,7 @@ export function ScoreScaleCard({
   bands?: SeverityBand[];
   direction: ScoreDirection;
 }) {
+  const { tx } = useLocale();
   const usableBands = (bands ?? []).filter((item) => item.max > item.min || item.max === item.min);
   const span = Math.max(maxScore - minScore, 1);
   const markerPercent = ((Math.min(Math.max(rawScore, minScore), maxScore) - minScore) / span) * 100;
@@ -45,8 +48,8 @@ export function ScoreScaleCard({
     <Card className='space-y-5 border-[var(--color-panel-border)] bg-[var(--color-panel)]'>
       <div className='flex items-start justify-between gap-4'>
         <div>
-          <h3 className='text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'>Where your score sits</h3>
-          <p className='mt-1 text-sm text-[var(--color-muted)]'>{directionCopy[direction]}</p>
+          <h3 className='text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'><Tx>Where your score sits</Tx></h3>
+          <p className='mt-1 text-sm text-[var(--color-muted)]'>{tx(directionCopy[direction])}</p>
         </div>
         <p className='shrink-0 text-end'>
           <span className='font-heading text-4xl text-[var(--color-text-strong)]'>{rawScore}</span>
@@ -64,7 +67,7 @@ export function ScoreScaleCard({
         </div>
 
         {usableBands.length ? (
-          <div className='flex h-4 overflow-hidden rounded-full' role='list' aria-label='Score ranges'>
+          <div className='flex h-4 overflow-hidden rounded-full' role='list' aria-label={tx('Score ranges')}>
             {usableBands.map((item, index) => {
               const width = ((item.max - item.min + 1) / (span + 1)) * 100;
               return (
@@ -72,7 +75,7 @@ export function ScoreScaleCard({
                   key={item.label}
                   type='button'
                   role='listitem'
-                  aria-label={`${item.label}: ${item.min} to ${item.max}`}
+                  aria-label={tx('{label}: {min} to {max}', { label: tx(item.label), min: item.min, max: item.max })}
                   aria-current={item.label === band?.label}
                   onClick={() => setFocusedLabel(item.label)}
                   onMouseEnter={() => setFocusedLabel(item.label)}
@@ -107,11 +110,11 @@ export function ScoreScaleCard({
       {focused ? (
         <div className='rounded-[1.2rem] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-sm'>
           <p className='font-semibold text-[var(--color-text-strong)]'>
-            {focused.label}
+            {tx(focused.label)}
             {focused.max > focused.min ? <span className='font-normal text-[var(--color-muted)]'> · {focused.min}–{focused.max}</span> : null}
-            {focused.label === band?.label ? <span className='ms-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-primary)]'>you</span> : null}
+            {focused.label === band?.label ? <span className='ms-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-primary)]'><Tx>you</Tx></span> : null}
           </p>
-          {focused.description ? <p className='mt-1 text-[var(--color-muted)]'>Scores here suggest {focused.description}.</p> : null}
+          {focused.description ? <p className='mt-1 text-[var(--color-muted)]'><Tx>Scores here suggest</Tx>{' '}{tx(focused.description)}.</p> : null}
         </div>
       ) : null}
     </Card>

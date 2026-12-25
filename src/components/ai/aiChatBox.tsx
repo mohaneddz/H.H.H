@@ -8,6 +8,8 @@ import { useAIChat } from '@/hooks/useAiInterpretation';
 import { cn } from '@/utils/cn';
 import { AIMarkdown } from '@/components/ai/aiMarkdown';
 import type { AIResultContext, ChatMessage } from '@/utils/ai/context';
+import { useLocale } from '@/i18n/useLocale';
+import { Tx } from '@/i18n/translated';
 
 const starters = [
   'What should I pay attention to this week?',
@@ -19,6 +21,7 @@ const starters = [
 const historyLimit = 10;
 
 export function AIChatBox({ context }: { context: AIResultContext }) {
+  const { tx } = useLocale();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const chat = useAIChat();
@@ -43,8 +46,8 @@ export function AIChatBox({ context }: { context: AIResultContext }) {
   return (
     <Card className='space-y-4 p-5'>
       <div className='space-y-1'>
-        <h3 className='font-heading text-2xl text-[var(--color-text-strong)]'>Ask a follow-up</h3>
-        <p className='text-xs text-[var(--color-muted)]'>The chat sees this result&apos;s summary and your messages, nothing else. Conversations are not stored.</p>
+        <h3 className='font-heading text-2xl text-[var(--color-text-strong)]'><Tx>Ask a follow-up</Tx></h3>
+        <p className='text-xs text-[var(--color-muted)]'><Tx>{"The chat sees this result's summary and your messages, nothing else. Conversations are not stored."}</Tx></p>
       </div>
 
       {messages.length ? (
@@ -75,16 +78,16 @@ export function AIChatBox({ context }: { context: AIResultContext }) {
             <button
               key={starter}
               type='button'
-              onClick={() => send(starter)}
+              onClick={() => send(tx(starter))}
               className='rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-start text-sm text-[var(--color-text)] transition hover:border-[var(--color-primary)]/50'
             >
-              {starter}
+              {tx(starter)}
             </button>
           ))}
         </div>
       )}
 
-      {chat.isError ? <p className='text-sm text-[var(--color-danger-text)]'>{chat.error.message}</p> : null}
+      {chat.isError ? <p className='text-sm text-[var(--color-danger-text)]'>{tx(chat.error.message)}</p> : null}
 
       <form
         className='flex gap-2'
@@ -95,13 +98,13 @@ export function AIChatBox({ context }: { context: AIResultContext }) {
       >
         <input
           className='h-11 min-w-0 flex-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-sm outline-none focus:border-[var(--color-primary)]'
-          placeholder='Ask about this result…'
-          aria-label='Ask about this result'
+          placeholder={tx('Ask about this result…')}
+          aria-label={tx('Ask about this result')}
           maxLength={1500}
           value={input}
           onChange={(event) => setInput(event.target.value)}
         />
-        <Button type='submit' disabled={!input.trim() || chat.isPending} aria-label='Send'>
+        <Button type='submit' disabled={!input.trim() || chat.isPending} aria-label={tx('Send')}>
           <SendHorizontal size={16} />
         </Button>
       </form>

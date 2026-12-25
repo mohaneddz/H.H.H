@@ -1,4 +1,5 @@
 import type { CheckInEntry } from '@/types/result';
+import { formatEnglish, msg } from '@/i18n/message';
 
 export type CheckInDimension = 'mood' | 'stress' | 'energy' | 'sleep' | 'focus' | 'motivation' | 'socialBattery';
 
@@ -71,13 +72,18 @@ export function reflectOnCheckIn(entry: Omit<CheckInEntry, 'id' | 'createdAt'>) 
     socialBattery: 'Protect an hour alone, or reach out to one easy person — whichever recharges you.',
   };
 
-  if (hardest.value >= 7) {
-    return { headline: 'A steady day across the board.', detail: `${strongest.label} stands out most. Notice what made today work.`, action: 'Write down one thing you want to repeat tomorrow.' };
-  }
+  const steady = hardest.value >= 7;
+  const headline = steady
+    ? msg('A steady day across the board.')
+    : msg('{strongest} is holding up best; {hardest} is the hardest right now.', { strongest: strongest.label, hardest: hardest.label.toLowerCase() });
+  const detail = steady
+    ? msg('{name} stands out most. Notice what made today work.', { name: strongest.label })
+    : msg('{name} is at {value}/10.', { name: hardest.label, value: entry[hardest.key] });
 
   return {
-    headline: `${strongest.label} is holding up best; ${hardest.label.toLowerCase()} is the hardest right now.`,
-    detail: hardest.key === 'stress' ? `Stress is at ${entry.stress}/10.` : `${hardest.label} is at ${entry[hardest.key]}/10.`,
-    action: actions[hardest.key],
+    headline: formatEnglish(headline),
+    detail: formatEnglish(detail),
+    action: steady ? 'Write down one thing you want to repeat tomorrow.' : actions[hardest.key],
+    i18n: { headline, detail },
   };
 }

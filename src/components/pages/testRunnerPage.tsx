@@ -21,6 +21,8 @@ import { createAnswerClock } from '@/utils/timing';
 import { CrisisResourceList, CrisisShortLine } from '@/components/common/crisisResourceList';
 import type { TestDefinition, TestQuestion } from '@/types/test';
 import type { AnswerValue } from '@/types/common';
+import { Tx } from '@/i18n/translated';
+import { useLocale } from '@/i18n/useLocale';
 
 type TestMode = 'full' | 'guided';
 
@@ -74,6 +76,7 @@ function QuestionInput({
   onAnswer: (value: AnswerValue) => void;
   onToggleMulti: (optionValue: string) => void;
 }) {
+  const { tx } = useLocale();
   return (
     <>
       {question.helperText ? <p className='text-sm text-[var(--color-muted)]'>{question.helperText}</p> : null}
@@ -111,7 +114,7 @@ function QuestionInput({
         <TextQuestion
           value={typeof answer === 'string' ? answer : ''}
           multiline={question.type !== 'short-text'}
-          placeholder={question.placeholder ?? 'Write your answer...'}
+          placeholder={tx(question.placeholder ?? 'Write your answer...')}
           onChange={onAnswer}
         />
       ) : null}
@@ -120,6 +123,7 @@ function QuestionInput({
 }
 
 export function TestRunnerPage({ test }: { test: TestDefinition }) {
+  const { tx } = useLocale();
   const router = useRouter();
   const { drafts, isReady, saveDraft, clearDraft, saveResult } = usePersonalData();
   const draft = useMemo(() => drafts.find((item) => item.slug === test.slug), [drafts, test.slug]);
@@ -257,7 +261,7 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
   if (!current) {
     return (
       <Card>
-        <p className='text-sm text-[var(--color-muted)]'>No renderable questions for this test variant.</p>
+        <p className='text-sm text-[var(--color-muted)]'><Tx>No renderable questions for this test variant.</Tx></p>
       </Card>
     );
   }
@@ -267,7 +271,7 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
       <div className='space-y-5 pb-2 pt-16'>
         <div className='pointer-events-none fixed inset-x-0 top-16 z-20'>
           <span className='sr-only'>
-            {started ? `${answeredRequiredCount} of ${visibleQuestions.length} questions answered` : `0 of ${visibleQuestions.length} questions answered`}
+            {tx('{answered} of {total} questions answered', { answered: started ? answeredRequiredCount : 0, total: visibleQuestions.length })}
           </span>
           <Progress value={started ? answeredProgress : 0} className='h-1.5 rounded-none bg-transparent' />
         </div>
@@ -276,7 +280,7 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
           <div className='mx-auto w-full px-4 md:px-6'>
             <Button variant='secondary' size='sm' className='pointer-events-auto cursor-pointer' onClick={goBack}>
               <ArrowLeft size={14} />
-              Go back
+              <Tx>Go back</Tx>
             </Button>
           </div>
         </div>
@@ -286,7 +290,7 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
             <div className='relative h-48 w-full overflow-hidden rounded-[1.35rem] border border-[var(--color-border)] lg:h-56 lg:w-80 lg:flex-none'>
               <Image
                 src={imageForTest(test.slug)}
-                alt={`${test.title} cover image`}
+                alt={tx('{title} cover image', { title: tx(test.title) })}
                 fill
                 className='object-cover'
                 sizes='(max-width: 1024px) 100vw, 320px'
@@ -297,39 +301,39 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
 
             <div className='flex min-w-0 flex-1 flex-col gap-4'>
               <div className='space-y-3'>
-                <h1 className='font-heading text-3xl leading-tight text-[var(--color-text-strong)] sm:text-4xl'>{test.title}</h1>
-                <p className='max-w-3xl text-sm leading-7 text-[var(--color-muted)]'>{test.description}</p>
+                <h1 className='font-heading text-3xl leading-tight text-[var(--color-text-strong)] sm:text-4xl'>{tx(test.title)}</h1>
+                <p className='max-w-3xl text-sm leading-7 text-[var(--color-muted)]'>{tx(test.description)}</p>
               </div>
 
               <div className='flex flex-wrap gap-2'>
-                <Badge>{test.category}</Badge>
-                <Badge>{test.status}</Badge>
-                <Badge>{test.riskLevel} risk</Badge>
-                <Badge>{test.depth}</Badge>
+                <Badge>{tx(test.category)}</Badge>
+                <Badge>{tx(test.status)}</Badge>
+                <Badge>{tx(`${test.riskLevel} risk`)}</Badge>
+                <Badge>{tx(test.depth)}</Badge>
               </div>
 
               <div className='grid gap-3 text-sm leading-6 text-[var(--color-muted)] sm:grid-cols-2 xl:grid-cols-4'>
                 <div>
-                  <p className='text-xs uppercase tracking-[0.2em] text-[var(--color-muted)]/70'>Time</p>
-                  <p>{test.estimatedMinutes} minutes</p>
+                  <p className='text-xs uppercase tracking-[0.2em] text-[var(--color-muted)]/70'><Tx>Time</Tx></p>
+                  <p>{tx('{count} minutes', { count: test.estimatedMinutes })}</p>
                 </div>
                 <div>
-                  <p className='text-xs uppercase tracking-[0.2em] text-[var(--color-muted)]/70'>Prompts</p>
-                  <p>{visibleQuestions.length} prompts</p>
+                  <p className='text-xs uppercase tracking-[0.2em] text-[var(--color-muted)]/70'><Tx>Prompts</Tx></p>
+                  <p>{tx('{count} prompts', { count: visibleQuestions.length })}</p>
                 </div>
                 <div>
-                  <p className='text-xs uppercase tracking-[0.2em] text-[var(--color-muted)]/70'>Tone</p>
-                  <p className='capitalize'>{test.tone}</p>
+                  <p className='text-xs uppercase tracking-[0.2em] text-[var(--color-muted)]/70'><Tx>Tone</Tx></p>
+                  <p className='capitalize'>{tx(test.tone)}</p>
                 </div>
                 <div>
-                  <p className='text-xs uppercase tracking-[0.2em] text-[var(--color-muted)]/70'>Use</p>
-                  <p>{test.licenseNote ?? 'Reflection-only use.'}</p>
+                  <p className='text-xs uppercase tracking-[0.2em] text-[var(--color-muted)]/70'><Tx>Use</Tx></p>
+                  <p>{tx(test.licenseNote ?? 'Reflection-only use.')}</p>
                 </div>
               </div>
 
               {test.sourceUrl ? (
                 <a href={test.sourceUrl} target='_blank' rel='noreferrer' className='self-start text-xs font-semibold text-[var(--color-primary)] underline'>
-                  Source and instrument reference
+                  <Tx>Source and instrument reference</Tx>
                 </a>
               ) : null}
             </div>
@@ -342,14 +346,14 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
               <div className='flex items-start gap-2'>
                 <ShieldAlert className='mt-0.5 text-[var(--color-primary)]' size={18} />
                 <div>
-                  <h2 className='font-heading text-2xl'>Safety first</h2>
+                  <h2 className='font-heading text-2xl'><Tx>Safety first</Tx></h2>
                   <p className='text-sm text-[var(--color-muted)]'>
-                    This assessment includes high-sensitivity mental health content. It is not a diagnosis.
+                    <Tx>This assessment includes high-sensitivity mental health content. It is not a diagnosis.</Tx>
                   </p>
                 </div>
               </div>
               <CrisisResourceList />
-              <Button onClick={() => setStarted(true)}>I understand, continue</Button>
+              <Button onClick={() => setStarted(true)}><Tx>I understand, continue</Tx></Button>
             </Card>
           ) : (
             <Card className='space-y-4 border-[var(--color-panel-border)] bg-[var(--color-panel)]'>
@@ -361,7 +365,7 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
                     setMode('full');
                   }}
                 >
-                  Full
+                  <Tx>Full</Tx>
                 </Button>
                 <Button
                   variant={mode === 'guided' ? 'primary' : 'secondary'}
@@ -370,21 +374,21 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
                     setMode('guided');
                   }}
                 >
-                  Guided
+                  <Tx>Guided</Tx>
                 </Button>
               </div>
-              {savedMessage ? <p className='text-sm text-[var(--color-muted)]'>{savedMessage}</p> : null}
+              {savedMessage ? <p className='text-sm text-[var(--color-muted)]'>{tx(savedMessage)}</p> : null}
               {mode === 'guided' ? (
                 <div className='space-y-1.5'>
                   <p className='text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'>
-                    Question {safeIndex + 1} of {visibleQuestions.length}
+                    {tx('Question {current} of {total}', { current: safeIndex + 1, total: visibleQuestions.length })}
                   </p>
                   <Progress value={guidedProgress} />
                 </div>
               ) : null}
 
               {mode === 'guided' ? (
-                <QuestionCard title={current.prompt}>
+                <QuestionCard title={tx(current.prompt)}>
                   <QuestionInput
                     question={current}
                     answer={answers[current.id]}
@@ -395,7 +399,7 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
               ) : (
                 <div className='space-y-4'>
                   {visibleQuestions.map((question, questionIndex) => (
-                    <QuestionCard key={question.id} title={`${questionIndex + 1}. ${question.prompt}`}>
+                    <QuestionCard key={question.id} title={`${questionIndex + 1}. ${tx(question.prompt)}`}>
                       <QuestionInput
                         question={question}
                         answer={answers[question.id]}
@@ -422,26 +426,26 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
                   <div className='flex gap-2'>
                     <Button variant='secondary' onClick={() => moveToIndex(Math.max(0, safeIndex - 1))}>
                       <ArrowLeft size={14} />
-                      Back
+                      <Tx>Back</Tx>
                     </Button>
                     {safeIndex < visibleQuestions.length - 1 ? (
                       <Button onClick={() => moveToIndex(Math.min(visibleQuestions.length - 1, safeIndex + 1))} disabled={!canAdvance}>
-                        Next
+                        <Tx>Next</Tx>
                         <ArrowRight size={14} />
                       </Button>
                     ) : (
-                      <Button onClick={finishTest} disabled={!canAdvance}>Finish and view result</Button>
+                      <Button onClick={finishTest} disabled={!canAdvance}><Tx>Finish and view result</Tx></Button>
                     )}
                   </div>
                 ) : (
-                  <Button onClick={finishTest} disabled={!canSubmit}>Submit and view result</Button>
+                  <Button onClick={finishTest} disabled={!canSubmit}><Tx>Submit and view result</Tx></Button>
                 )}
               </div>
             </Card>
           )}
 
           <p className='text-center text-xs text-[var(--color-muted)]'>
-            Answers are saved as a draft on this device as you go, and never leave it.
+            <Tx>Answers are saved as a draft on this device as you go, and never leave it.</Tx>
           </p>
         </div>
       </div>

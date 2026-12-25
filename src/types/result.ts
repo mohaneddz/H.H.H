@@ -1,3 +1,4 @@
+import type { Message } from '@/i18n/message';
 import type { DomainScore, ScoreDirection, SeverityBand } from '@/types/test';
 
 export interface PatternScore {
@@ -35,6 +36,8 @@ export interface TestResultSummary {
   keyPatterns?: PatternScore[];
   crisisSignal?: CrisisSignal;
   domains?: DomainResult[];
+  /** Templates behind the English text above, used to show it in the reader's language. Absent on older results. */
+  i18n?: { pattern: Message; meaning: Message[]; strengths: Message[]; growthAreas: Message[] };
   /** Results saved before 2026-12 have no timing. */
   timing?: TestTiming;
 }

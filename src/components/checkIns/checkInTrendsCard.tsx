@@ -8,6 +8,7 @@ import { ChipGroup } from '@/components/tools/chipGroup';
 import { checkInDimensions, entriesSince, type CheckInDimension } from '@/utils/checkIns';
 import { formatShortDate } from '@/utils/formatting';
 import type { CheckInEntry } from '@/types/result';
+import { useLocale } from '@/i18n/useLocale';
 
 const ranges = [
   { days: 7, label: '7 days' },
@@ -15,7 +16,8 @@ const ranges = [
   { days: 365, label: 'Year' },
 ];
 
-export function CheckInTrendsCard({ entries, title = 'Trends' }: { entries: CheckInEntry[]; title?: string }) {
+export function CheckInTrendsCard({ entries, title }: { entries: CheckInEntry[]; title?: string }) {
+  const { tx } = useLocale();
   const [days, setDays] = useState(30);
   const [shown, setShown] = useState<CheckInDimension[]>(['mood', 'stress', 'energy', 'sleep']);
 
@@ -25,22 +27,22 @@ export function CheckInTrendsCard({ entries, title = 'Trends' }: { entries: Chec
   return (
     <Card className='space-y-4 p-5'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        <p className='text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'>{title}</p>
+        <p className='text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'>{title ?? tx('Trends')}</p>
         <div className='flex gap-1'>
           {ranges.map((range) => (
             <Button key={range.days} size='sm' variant={days === range.days ? 'primary' : 'ghost'} onClick={() => setDays(range.days)}>
-              {range.label}
+              {tx(range.label)}
             </Button>
           ))}
         </div>
       </div>
 
       <ChipGroup
-        label='Dimensions to chart'
-        options={checkInDimensions.map((dimension) => dimension.label)}
-        selected={dimensions.map((dimension) => dimension.label)}
+        label={tx('Dimensions to chart')}
+        options={checkInDimensions.map((dimension) => tx(dimension.label))}
+        selected={dimensions.map((dimension) => tx(dimension.label))}
         onToggle={(label) => {
-          const key = checkInDimensions.find((dimension) => dimension.label === label)!.key;
+          const key = checkInDimensions.find((dimension) => tx(dimension.label) === label)!.key;
           setShown((prev) => (prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]));
         }}
       />
@@ -50,7 +52,7 @@ export function CheckInTrendsCard({ entries, title = 'Trends' }: { entries: Chec
           labels={inRange.map((entry) => formatShortDate(entry.createdAt))}
           series={dimensions.map((dimension) => ({
             id: dimension.key,
-            label: dimension.label,
+            label: tx(dimension.label),
             color: dimension.color,
             values: inRange.map((entry) => entry[dimension.key]),
           }))}
@@ -60,7 +62,7 @@ export function CheckInTrendsCard({ entries, title = 'Trends' }: { entries: Chec
         />
       ) : (
         <p className='rounded-xl bg-[var(--color-surface-soft)] p-4 text-sm text-[var(--color-muted)]'>
-          {inRange.length < 2 ? 'Two or more check-ins in this range will draw a trend.' : 'Pick at least one dimension to chart.'}
+          {inRange.length < 2 ? tx('Two or more check-ins in this range will draw a trend.') : tx('Pick at least one dimension to chart.')}
         </p>
       )}
     </Card>

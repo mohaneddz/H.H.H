@@ -20,6 +20,7 @@ import {
   type InkblotResponse,
   type Rotation,
 } from '@/utils/inkblot';
+import { Tx } from '@/i18n/translated';
 
 const maxResponsesPerCard = 5;
 
@@ -338,7 +339,7 @@ export function InkblotTool() {
             </span>
             <Button type='submit' size='sm' disabled={!text.trim() || responses.length >= maxResponsesPerCard}>
               <Plus size={14} />
-              Add
+              <Tx>Add</Tx>
             </Button>
           </div>
         </form>

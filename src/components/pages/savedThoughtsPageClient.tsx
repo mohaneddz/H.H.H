@@ -1,5 +1,6 @@
 'use client';
 
+import { createId } from '@/utils/id';
 import { useState } from 'react';
 import { PenLine, Search, X } from 'lucide-react';
 import { SavedThoughtCard } from '@/components/common/savedThoughtCard';
@@ -9,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { usePersonalData } from '@/hooks/usePersonalData';
 import type { SavedThought } from '@/types/user';
+import { useLocale } from '@/i18n/useLocale';
+import { Tx } from '@/i18n/translated';
 
 const filters: Array<{ label: string; source?: SavedThought['sourceType'] }> = [
   { label: 'All' },
@@ -20,6 +23,7 @@ const filters: Array<{ label: string; source?: SavedThought['sourceType'] }> = [
 ];
 
 function NoteComposer({ onSave, onCancel }: { onSave: (title: string, content: string) => void; onCancel: () => void }) {
+  const { tx } = useLocale();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
 
@@ -30,20 +34,20 @@ function NoteComposer({ onSave, onCancel }: { onSave: (title: string, content: s
         value={title}
         maxLength={80}
         onChange={(event) => setTitle(event.target.value)}
-        placeholder='Title (optional)'
+        placeholder={tx('Title (optional)')}
         className='h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 font-heading text-xl outline-none focus:border-[var(--color-primary)]'
       />
       <textarea
         value={content}
         maxLength={4000}
         onChange={(event) => setContent(event.target.value)}
-        placeholder='What is on your mind?'
+        placeholder={tx('What is on your mind?')}
         className='min-h-36 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-sm leading-7 outline-none focus:border-[var(--color-primary)]'
       />
       <div className='flex justify-end gap-2'>
-        <Button variant='ghost' onClick={onCancel}>Cancel</Button>
+        <Button variant='ghost' onClick={onCancel}><Tx>Cancel</Tx></Button>
         <Button disabled={!content.trim()} onClick={() => onSave(title.trim() || content.trim().split('\n')[0].slice(0, 60), content.trim())}>
-          Save note
+          <Tx>Save note</Tx>
         </Button>
       </div>
     </Card>
@@ -51,6 +55,7 @@ function NoteComposer({ onSave, onCancel }: { onSave: (title: string, content: s
 }
 
 export function SavedThoughtsPageClient() {
+  const { tx } = useLocale();
   const { savedThoughts, saveThought, deleteThought, isReady } = usePersonalData();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All');
@@ -76,12 +81,12 @@ export function SavedThoughtsPageClient() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder='Search your thoughts'
-            aria-label='Search saved thoughts'
+            placeholder={tx('Search your thoughts')}
+            aria-label={tx('Search saved thoughts')}
             className='h-11 w-full rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] ps-9 pe-9 text-sm outline-none focus:border-[var(--color-primary)]'
           />
           {query ? (
-            <button type='button' aria-label='Clear search' onClick={() => setQuery('')} className='absolute end-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)]'>
+            <button type='button' aria-label={tx('Clear search')} onClick={() => setQuery('')} className='absolute end-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)]'>
               <X size={14} />
             </button>
           ) : null}
@@ -89,19 +94,19 @@ export function SavedThoughtsPageClient() {
         {!composing ? (
           <Button onClick={() => setComposing(true)}>
             <PenLine size={14} />
-            New note
+            <Tx>New note</Tx>
           </Button>
         ) : null}
       </div>
 
-      <ChipGroup label='Filter by source' multiple={false} options={filters.map((item) => item.label)} selected={[filter]} onToggle={setFilter} />
+      <ChipGroup label={tx('Filter by source')} multiple={false} options={filters.map((item) => tx(item.label))} selected={[tx(filter)]} onToggle={(label) => setFilter(filters.find((item) => tx(item.label) === label)?.label ?? 'All')} />
 
       {composing ? (
         <NoteComposer
           onCancel={() => setComposing(false)}
           onSave={(title, content) => {
             saveThought({
-              id: `thought-${Date.now()}`,
+              id: createId('thought'),
               userId: 'local-user',
               title,
               content,
@@ -121,9 +126,9 @@ export function SavedThoughtsPageClient() {
           ))}
         </div>
       ) : savedThoughts.length ? (
-        <EmptyState title='Nothing matches' description='Try a different word or switch the filter back to All.' />
+        <EmptyState title={tx('Nothing matches')} description={tx('Try a different word or switch the filter back to All.')} />
       ) : (
-        <EmptyState title='No saved thoughts yet' description='Write a note, or save a takeaway from a result, a tool, or an AI interpretation.' />
+        <EmptyState title={tx('No saved thoughts yet')} description={tx('Write a note, or save a takeaway from a result, a tool, or an AI interpretation.')} />
       )}
     </div>
   );

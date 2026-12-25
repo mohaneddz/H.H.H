@@ -10,6 +10,8 @@ import { routes } from '@/config/routes';
 import { imageForTest } from '@/components/test/testImage';
 import type { TestCatalogEntry } from '@/utils/tests/catalog';
 import type { TestDefinition } from '@/types/test';
+import { useLocale } from '@/i18n/useLocale';
+import { Tx } from '@/i18n/translated';
 
 type TestCardData = TestCatalogEntry | TestDefinition;
 
@@ -80,6 +82,7 @@ function VariantDialog({
   open: boolean;
   onClose: () => void;
 }) {
+  const { tx } = useLocale();
   const router = useRouter();
 
   useEffect(() => {
@@ -117,15 +120,15 @@ function VariantDialog({
       >
         <div className='flex items-start justify-between gap-4'>
           <div className='space-y-2'>
-            <p className='text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'>Select test version</p>
+            <p className='text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'><Tx>Select test version</Tx></p>
             <h3 id={`variant-dialog-title-${test.id}`} className='font-heading text-3xl leading-tight text-[var(--color-text-strong)]'>
-              {test.title}
+              {tx(test.title)}
             </h3>
-            <p className='max-w-2xl text-sm leading-6 text-[var(--color-muted)]'>{test.description}</p>
+            <p className='max-w-2xl text-sm leading-6 text-[var(--color-muted)]'>{tx(test.description)}</p>
           </div>
           <button
             type='button'
-            aria-label='Close variant chooser'
+            aria-label={tx('Close variant chooser')}
             className='inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)] transition hover:text-[var(--color-text-strong)]'
             onClick={onClose}
           >
@@ -150,20 +153,20 @@ function VariantDialog({
                 }}
               >
                 <div className='flex flex-wrap items-center gap-2'>
-                  <span className='font-heading text-2xl leading-none text-[var(--color-text-strong)]'>{variant.title}</span>
-                  {isDefault ? <Badge>recommended</Badge> : null}
-                  <Badge>{variant.status}</Badge>
-                  <Badge>{variant.riskLevel} risk</Badge>
+                  <span className='font-heading text-2xl leading-none text-[var(--color-text-strong)]'>{tx(variant.title)}</span>
+                  {isDefault ? <Badge><Tx>recommended</Tx></Badge> : null}
+                  <Badge>{tx(variant.status)}</Badge>
+                  <Badge>{tx(`${variant.riskLevel} risk`)}</Badge>
                 </div>
-                <p className='mt-2 text-sm leading-6 text-[var(--color-muted)]'>{variant.description}</p>
+                <p className='mt-2 text-sm leading-6 text-[var(--color-muted)]'>{tx(variant.description)}</p>
                 <div className='mt-3 flex flex-wrap gap-2 text-sm text-[var(--color-muted)]'>
-                  <span>{variant.estimatedMinutes} min</span>
-                  <span>{variant.questions.length} prompts</span>
-                  <span className='capitalize'>{variant.depth}</span>
-                  <span className='capitalize'>{variant.tone}</span>
+                  <span>{tx('{count} min', { count: variant.estimatedMinutes })}</span>
+                  <span>{tx('{count} prompts', { count: variant.questions.length })}</span>
+                  <span className='capitalize'>{tx(variant.depth)}</span>
+                  <span className='capitalize'>{tx(variant.tone)}</span>
                 </div>
                 <div className='mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-primary)]'>
-                  {isPending ? 'Variant not available yet' : 'Open this test'}
+                  {isPending ? tx('Variant not available yet') : tx('Open this test')}
                   {!isPending ? <ArrowRight size={14} className='transition group-hover:translate-x-0.5' /> : null}
                 </div>
               </button>
@@ -176,11 +179,12 @@ function VariantDialog({
 }
 
 export function TestCard({ test, compact = false }: { test: TestCardData; compact?: boolean }) {
+  const { tx } = useLocale();
   const normalizedTest = normalizeTestCardData(test);
   const router = useRouter();
   const [isVariantDialogOpen, setIsVariantDialogOpen] = useState(false);
   const hasVariantChoice = normalizedTest.variants.length > 1;
-  const variantLabel = hasVariantChoice ? `${normalizedTest.variants.length} versions` : 'Single version';
+  const variantLabel = hasVariantChoice ? tx('{count} versions', { count: normalizedTest.variants.length }) : tx('Single version');
 
   return (
     <>
@@ -188,7 +192,7 @@ export function TestCard({ test, compact = false }: { test: TestCardData; compac
         type='button'
         className='block h-full w-full cursor-pointer text-start'
         aria-haspopup={hasVariantChoice ? 'dialog' : undefined}
-        aria-label={hasVariantChoice ? `Choose a variant for ${normalizedTest.title}` : `Open ${normalizedTest.title}`}
+        aria-label={hasVariantChoice ? tx('Choose a variant for {title}', { title: tx(normalizedTest.title) }) : tx('Open {title}', { title: tx(normalizedTest.title) })}
         onClick={() => {
           if (hasVariantChoice) {
             setIsVariantDialogOpen(true);
@@ -219,52 +223,52 @@ export function TestCard({ test, compact = false }: { test: TestCardData; compac
 
           <div className='flex flex-1 flex-col gap-4 p-5'>
             <div className='flex flex-wrap items-center gap-2'>
-              <Badge>{normalizedTest.category}</Badge>
-              <Badge>{normalizedTest.depth}</Badge>
+              <Badge>{tx(normalizedTest.category)}</Badge>
+              <Badge>{tx(normalizedTest.depth)}</Badge>
               {normalizedTest.riskLevel === 'high' ? (
                 <span className='inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-text-strong)]'>
                   <TriangleAlert size={12} />
-                  review carefully
+                  <Tx>review carefully</Tx>
                 </span>
               ) : null}
             </div>
 
             <div className='space-y-2'>
               <h3 className='line-clamp-2 font-heading text-[1.95rem] leading-[1.05] text-[var(--color-text-strong)]'>
-                {normalizedTest.title}
+                {tx(normalizedTest.title)}
               </h3>
-              <p className='line-clamp-3 text-sm leading-6 text-[var(--color-muted)]'>{normalizedTest.description}</p>
+              <p className='line-clamp-3 text-sm leading-6 text-[var(--color-muted)]'>{tx(normalizedTest.description)}</p>
             </div>
 
             <div className='grid grid-cols-1 gap-2 rounded-[1.2rem] border border-[var(--color-panel-border)] bg-[var(--color-surface-soft)]/55 p-3 text-sm text-[var(--color-muted)] sm:grid-cols-3'>
               <div>
-                <p className='text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]/80'>Time</p>
-                <p className='mt-1 text-[var(--color-text-strong)]'>{normalizedTest.estimatedMinutesLabel}</p>
+                <p className='text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]/80'><Tx>Time</Tx></p>
+                <p className='mt-1 text-[var(--color-text-strong)]'>{tx('{count} min', { count: normalizedTest.estimatedMinutesLabel.replace(' min', '') })}</p>
               </div>
               <div>
-                <p className='text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]/80'>Prompts</p>
-                <p className='mt-1 text-[var(--color-text-strong)]'>{normalizedTest.questionCountLabel}</p>
+                <p className='text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]/80'><Tx>Prompts</Tx></p>
+                <p className='mt-1 text-[var(--color-text-strong)]'>{tx('{count} prompts', { count: normalizedTest.questionCountLabel.replace(' prompts', '') })}</p>
               </div>
               <div>
-                <p className='text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]/80'>Tone</p>
-                <p className='mt-1 capitalize text-[var(--color-text-strong)]'>{normalizedTest.tone}</p>
+                <p className='text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]/80'><Tx>Tone</Tx></p>
+                <p className='mt-1 capitalize text-[var(--color-text-strong)]'>{tx(normalizedTest.tone)}</p>
               </div>
             </div>
 
             <div className='flex flex-wrap gap-2'>
               {normalizedTest.tags.slice(0, 3).map((tag) => (
-                <Badge key={tag}>{tag}</Badge>
+                <Badge key={tag}>{tx(tag)}</Badge>
               ))}
             </div>
 
             <div className='mt-auto flex flex-col gap-2 border-t border-[var(--color-panel-border)] pt-4'>
               <div className='flex items-center justify-between gap-3'>
                 <div className='inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-primary)] transition group-hover:translate-x-0.5'>
-                  {hasVariantChoice ? 'Choose a version' : 'Open this test'} <ArrowRight size={14} />
+                  {hasVariantChoice ? tx('Choose a version') : tx('Open this test')} <ArrowRight size={14} />
                 </div>
                 <span className='text-xs text-[var(--color-muted)]'>{variantLabel}</span>
               </div>
-              {compact ? <div className='text-xs text-[var(--color-muted)]'>Built for reflection, not diagnosis.</div> : null}
+              {compact ? <div className='text-xs text-[var(--color-muted)]'><Tx>Built for reflection, not diagnosis.</Tx></div> : null}
             </div>
           </div>
         </Card>

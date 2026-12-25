@@ -1,11 +1,14 @@
 'use client';
 
+import { createId } from '@/utils/id';
 import { useState } from 'react';
 import Link from 'next/link';
 import { BookmarkCheck, BookmarkPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/config/routes';
 import { usePersonalData } from '@/hooks/usePersonalData';
+import { useLocale } from '@/i18n/useLocale';
+import { Tx } from '@/i18n/translated';
 
 /** Saves a tool's output as a private note; resets when the content changes so a new version can be saved. */
 export function SaveToThoughtsButton({
@@ -21,6 +24,7 @@ export function SaveToThoughtsButton({
   tags: string[];
   disabled?: boolean;
 }) {
+  const { tx } = useLocale();
   const { saveThought } = usePersonalData();
   const [savedContent, setSavedContent] = useState<string | null>(null);
   const saved = savedContent === content;
@@ -31,7 +35,7 @@ export function SaveToThoughtsButton({
         disabled={disabled || saved}
         onClick={() => {
           saveThought({
-            id: `thought-${Date.now()}`,
+            id: createId('thought'),
             userId: 'local-user',
             title,
             content,
@@ -44,11 +48,11 @@ export function SaveToThoughtsButton({
         }}
       >
         {saved ? <BookmarkCheck size={14} /> : <BookmarkPlus size={14} />}
-        {saved ? 'Saved' : 'Save to my thoughts'}
+        {saved ? tx('Saved') : tx('Save to my thoughts')}
       </Button>
       {saved ? (
         <Link href={routes.savedThoughts} className='text-sm font-semibold text-[var(--color-primary)] underline'>
-          Open saved thoughts
+          <Tx>Open saved thoughts</Tx>
         </Link>
       ) : null}
     </div>

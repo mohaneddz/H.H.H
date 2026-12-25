@@ -1,5 +1,6 @@
 'use client';
 
+import { createId } from '@/utils/id';
 import Link from 'next/link';
 import { ArrowRight, BookmarkCheck, BookmarkPlus, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
@@ -18,8 +19,12 @@ import { routes } from '@/config/routes';
 import { useResult } from '@/hooks/useResults';
 import { usePersonalData } from '@/hooks/usePersonalData';
 import { cn } from '@/utils/cn';
+import { resultText } from '@/i18n/resultText';
+import { useLocale } from '@/i18n/useLocale';
+import { Tx } from '@/i18n/translated';
 
 export function ResultPageClient({ resultId }: { resultId: string }) {
+  const { tx } = useLocale();
   const { result, isReady } = useResult(resultId);
   const { results, saveThought } = usePersonalData();
   const [saved, setSaved] = useState(false);
@@ -32,12 +37,12 @@ export function ResultPageClient({ resultId }: { resultId: string }) {
     return (
       <div className='space-y-4'>
         <EmptyState
-          title='This result is not on this device'
-          description='Results live only in the browser that created them. It may have been erased, or the link came from another device.'
+          title={tx('This result is not on this device')}
+          description={tx('Results live only in the browser that created them. It may have been erased, or the link came from another device.')}
         />
         <div className='flex justify-center'>
           <Link href={routes.results} className={buttonVariants({ variant: 'secondary' })}>
-            See your saved results
+            <Tx>See your saved results</Tx>
           </Link>
         </div>
       </div>
@@ -50,12 +55,14 @@ export function ResultPageClient({ resultId }: { resultId: string }) {
   const showScale = typeof result.rawScore === 'number' && !isTraitProfile && test?.slug !== 'mdq';
   const attempts = results.filter((item) => item.testId === result.testId);
 
+  const text = resultText(tx, result);
+
   const saveTakeaway = () => {
     saveThought({
-      id: `thought-${Date.now()}`,
+      id: createId('thought'),
       userId: 'local-user',
-      title: `${result.testTitle}: ${result.pattern}`,
-      content: result.meaning,
+      title: `${text.title}: ${text.pattern}`,
+      content: text.meaning,
       sourceType: 'result',
       sourceId: result.id,
       tags: [test?.category.toLowerCase() ?? 'result'],
@@ -90,35 +97,35 @@ export function ResultPageClient({ resultId }: { resultId: string }) {
       {result.timing && test ? <AnswerTimingCard timing={result.timing} questions={test.questions} /> : null}
 
       <section className='grid gap-4 md:grid-cols-3'>
-        <InsightCard title={isTraitProfile ? 'Most pronounced' : 'What stands out'}>
-          <ul className='space-y-2 text-sm'>{result.strengths.map((item) => <li key={item}>• {item}</li>)}</ul>
+        <InsightCard title={isTraitProfile ? tx('Most pronounced') : tx('What stands out')}>
+          <ul className='space-y-2 text-sm'>{text.strengths.map((item) => <li key={item}>• {item}</li>)}</ul>
         </InsightCard>
-        <InsightCard title={isTraitProfile ? 'Least pronounced' : 'Worth trying next'}>
-          <ul className='space-y-2 text-sm'>{result.growthAreas.map((item) => <li key={item}>• {item}</li>)}</ul>
+        <InsightCard title={isTraitProfile ? tx('Least pronounced') : tx('Worth trying next')}>
+          <ul className='space-y-2 text-sm'>{text.growthAreas.map((item) => <li key={item}>• {item}</li>)}</ul>
         </InsightCard>
-        <InsightCard title='What this does not mean'>
-          <ul className='space-y-2 text-sm'>{result.nonMeaning.map((item) => <li key={item}>• {item}</li>)}</ul>
+        <InsightCard title={tx('What this does not mean')}>
+          <ul className='space-y-2 text-sm'>{text.nonMeaning.map((item) => <li key={item}>• {item}</li>)}</ul>
         </InsightCard>
       </section>
 
       <section className='grid gap-3 md:grid-cols-3'>
         <Link href={`${routes.aiInterpreter}?resultId=${result.id}`} className={cn(buttonVariants(), 'w-full justify-between')}>
-          Ask AI to interpret this
+          <Tx>Ask AI to interpret this</Tx>
           <ArrowRight size={14} />
         </Link>
         <Button variant='secondary' className='w-full justify-between' onClick={saveTakeaway} disabled={saved}>
-          {saved ? 'Saved to your thoughts' : 'Save takeaway to your thoughts'}
+          {saved ? tx('Saved to your thoughts') : tx('Save takeaway to your thoughts')}
           {saved ? <BookmarkCheck size={14} /> : <BookmarkPlus size={14} />}
         </Button>
         {test ? (
           <Link href={routes.test(test.slug)} className={cn(buttonVariants({ variant: 'secondary' }), 'w-full justify-between')}>
-            Take it again
+            <Tx>Take it again</Tx>
             <RotateCcw size={14} />
           </Link>
         ) : null}
       </section>
 
-      <p className='text-center text-xs text-[var(--color-muted)]'>Results are for personal insight, not diagnosis.</p>
+      <p className='text-center text-xs text-[var(--color-muted)]'><Tx>Results are for personal insight, not diagnosis.</Tx></p>
     </div>
   );
 }

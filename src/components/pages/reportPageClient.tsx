@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card';
 import { routes } from '@/config/routes';
 import { usePersonalData } from '@/hooks/usePersonalData';
 import { useProfile } from '@/hooks/useProfile';
+import { resultText } from '@/i18n/resultText';
 import { useLocale } from '@/i18n/useLocale';
 import { average, checkInDimensions, entriesSince } from '@/utils/checkIns';
 import { formatDate } from '@/utils/formatting';
@@ -81,7 +82,7 @@ export function ReportPageClient() {
                         <td className='py-1.5 pe-3 whitespace-nowrap'>{formatDate(result.createdAt)}</td>
                         <td className='py-1.5 pe-3'>{tx(result.testTitle)}{result.crisisSignal ? <span className='block text-xs text-[var(--color-danger-text)]'>{tx('Safety flag raised')}</span> : null}</td>
                         <td className='py-1.5 pe-3 whitespace-nowrap tabular-nums'>{result.rawScore != null && result.maxScore != null ? `${result.rawScore} / ${result.maxScore}` : '—'}</td>
-                        <td className='py-1.5'>{result.band ? tx(result.band.label) : tx(result.pattern)}</td>
+                        <td className='py-1.5'>{result.band ? tx(result.band.label) : resultText(tx, result).pattern}</td>
                       </tr>
                     ))}
                   </tbody>

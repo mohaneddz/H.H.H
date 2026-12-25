@@ -1,3 +1,5 @@
+'use client';
+
 import { Section } from '@/components/common/section';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
@@ -5,8 +7,10 @@ import Link from 'next/link';
 import { routes } from '@/config/routes';
 import { LatestResultTile } from '@/sections/home/latestResultTile';
 import { T } from '@/i18n/translated';
+import { useLocale } from '@/i18n/useLocale';
 
 export function HomeHero() {
+  const { tx } = useLocale();
   return (
     <Section className='grid gap-6 rounded-[2rem] border border-[var(--color-panel-border)] bg-[var(--color-panel)] p-6 lg:grid-cols-[1.05fr_0.95fr] lg:p-8'>
       <div className='space-y-5'>
@@ -41,7 +45,7 @@ export function HomeHero() {
 
       <div className='grid gap-4'>
         <div className='relative h-64 overflow-hidden rounded-[1.8rem] border border-[var(--color-border)] lg:h-[22rem]'>
-          <Image src='/images/hero/home-hero.jpg' alt='Reflective abstract artwork' fill className='object-cover' priority />
+          <Image src='/images/hero/home-hero.jpg' alt={tx('Reflective abstract artwork')} fill className='object-cover' priority />
           <div className='absolute inset-0 bg-[linear-gradient(140deg,rgba(245,248,251,0.14),rgba(8,15,24,0.38)_65%)]' />
         </div>
         <div className='grid gap-3 sm:grid-cols-[1fr_0.9fr]'>

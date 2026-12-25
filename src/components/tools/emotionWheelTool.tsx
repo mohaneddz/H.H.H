@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import { ChipGroup } from '@/components/tools/chipGroup';
 import { SaveToThoughtsButton } from '@/components/tools/saveToThoughtsButton';
 import { emotionFamilies } from '@/data/reflectionTools';
+import { Tx } from '@/i18n/translated';
 
 const size = 360;
 const center = size / 2;
@@ -209,7 +210,7 @@ export function EmotionWheelTool() {
                   <SaveToThoughtsButton toolId='emotion-wheel' title={`Feeling ${named.toLowerCase()}`} content={summary} tags={['emotion wheel', family.label.toLowerCase()]} />
                   <Button variant='ghost' onClick={reset}>
                     <RotateCcw size={14} />
-                    Start over
+                    <Tx>Start over</Tx>
                   </Button>
                 </div>
               </>

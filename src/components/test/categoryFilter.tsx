@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/utils/cn';
+import { useLocale } from '@/i18n/useLocale';
 
 export function CategoryFilter({
   categories,
@@ -15,7 +16,11 @@ export function CategoryFilter({
   label?: string;
   mode?: 'select' | 'chips';
 }) {
-  const formatLabel = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).replace(/-/g, ' ');
+  const { tx } = useLocale();
+  const formatLabel = (value: string) => {
+    const label = tx(value);
+    return label.charAt(0).toUpperCase() + label.slice(1).replace(/-/g, ' ');
+  };
 
   return (
     <div className='flex flex-col gap-1.5'>

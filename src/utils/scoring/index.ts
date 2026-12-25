@@ -2,6 +2,7 @@ import type { AnswerValue } from '@/types/common';
 import type { DomainScore, ScoringDomain, SeverityBand, TestDefinition, TestQuestion, TestScoreBreakdown } from '@/types/test';
 import type { CrisisSignal, TestResultSummary } from '@/types/result';
 import { crisisCopy } from '@/data/crisisResources';
+import { formatEnglish, msg, type Message } from '@/i18n/message';
 
 function readRawScore(question: TestQuestion, rawValue: AnswerValue): number {
   if (rawValue == null) return 0;
@@ -242,30 +243,35 @@ export function toResultSummaryFromBreakdown(
   const worstDomain = !band ? worstDomainSeverity(test, domains) : undefined;
   const isTraitProfile = direction === 'neutral' && domains.length > 0;
   const level = rangeLevel(breakdown.normalizedScore);
-  const scoreLine = `${breakdown.totalScore} of a possible ${breakdown.minScore}–${breakdown.maxScore}`;
+  const range = { score: breakdown.totalScore, min: breakdown.minScore, max: breakdown.maxScore };
+  const scoreLine = msg('Score: {score} of a possible {min}–{max}', range);
+  const screeningNote = msg('This is a screening signal for reflection, not a diagnosis; if it feels relevant, it may be worth discussing with a doctor or therapist.');
+  const repeatNote = msg('Retake in two to four weeks to see whether this is a pattern or a passing phase.');
 
-  let pattern: string;
-  let meaning: string;
-  let strengths: string[];
-  let growthAreas: string[];
+  let pattern: Message;
+  let meaning: Message[];
+  let strengths: Message[];
+  let growthAreas: Message[];
   let nonMeaning: string[];
 
   if (crisisSignal) {
-    pattern = crisisCopy[crisisSignal.level].title;
-    meaning = crisisCopy[crisisSignal.level].body;
-    strengths = [crisisSignal.reason];
-    growthAreas = ['Talk to someone today — a crisis line, a doctor, or a person you trust.'];
+    pattern = msg(crisisCopy[crisisSignal.level].title);
+    meaning = [msg(crisisCopy[crisisSignal.level].body)];
+    strengths = [msg(crisisSignal.reason)];
+    growthAreas = [msg('Talk to someone today — a crisis line, a doctor, or a person you trust.')];
     nonMeaning = nonMeaningBySignal.crisis;
   } else if (band) {
-    pattern = band.label;
-    meaning = `Your score (${scoreLine}) falls in the "${band.label}" range${band.description ? ` — ${band.description}` : ''}.`;
-    if (isScreener) {
-      meaning += ' This is a screening signal for reflection, not a diagnosis; if it feels relevant, it may be worth discussing with a doctor or therapist.';
-    }
-    strengths = [`Score: ${scoreLine}`, `Range: ${band.label}`];
+    pattern = msg(band.label);
+    meaning = [
+      band.description
+        ? msg('Your score ({score} of a possible {min}–{max}) falls in the "{label}" range — {description}.', { ...range, label: band.label, description: band.description })
+        : msg('Your score ({score} of a possible {min}–{max}) falls in the "{label}" range.', { ...range, label: band.label }),
+    ];
+    if (isScreener) meaning.push(screeningNote);
+    strengths = [scoreLine, msg('Range: {label}', { label: band.label })];
     growthAreas = isScreener
-      ? ['Retake in two to four weeks to see whether this is a pattern or a passing phase.', 'If this range feels heavy, share the result with a professional.']
-      : ['Notice which questions pulled your score the most.', 'Retake later to see how it moves.'];
+      ? [repeatNote, msg('If this range feels heavy, share the result with a professional.')]
+      : [msg('Notice which questions pulled your score the most.'), msg('Retake later to see how it moves.')];
 
     // For multi-area tests, point at the area that most needs attention and what to try there.
     const topLevel = domains.filter((domain) => !domain.parentId);
@@ -273,43 +279,62 @@ export function toResultSummaryFromBreakdown(
       const ranked = [...topLevel].sort((a, b) => (direction === 'worse' ? b.percent - a.percent : a.percent - b.percent));
       const focus = domainDefinition(test, ranked[0].id);
       const strongest = ranked[ranked.length - 1];
-      strengths = [`Score: ${scoreLine}`, `Strongest area: ${strongest.label}`, `Most room to grow: ${ranked[0].label}`];
-      if (focus?.description) meaning += ` The area pulling hardest is ${focus.label.toLowerCase()}: ${focus.description.charAt(0).toLowerCase()}${focus.description.slice(1)}`;
-      if (focus?.tip) growthAreas = [focus.tip, 'Retake in a few weeks to see how it moves.'];
+      strengths = [scoreLine, msg('Strongest area: {label}', { label: strongest.label }), msg('Most room to grow: {label}', { label: ranked[0].label })];
+      if (focus?.description) meaning.push(msg('The area pulling hardest is {label}.', { label: focus.label.toLowerCase() }), msg(focus.description));
+      if (focus?.tip) growthAreas = [msg(focus.tip), msg('Retake in a few weeks to see how it moves.')];
     }
     nonMeaning = isScreener ? nonMeaningBySignal.screener : nonMeaningBySignal.reflection;
   } else if (worstDomain) {
-    pattern = `${worstDomain.domain.label}: ${worstDomain.band.label}`;
-    meaning = `Your ${worstDomain.domain.label.toLowerCase()} subscale falls in the "${worstDomain.band.label}" range. The other subscales are broken out below. This is a screening signal for reflection, not a diagnosis; if it feels relevant, it may be worth discussing with a doctor or therapist.`;
-    strengths = domains.map((domain) => `${domain.label}: ${domain.score}${domain.band ? ` (${domain.band.label})` : ''}`);
-    growthAreas = ['Retake in two to four weeks to see whether this is a pattern or a passing phase.', 'If a subscale feels heavy, share the result with a professional.'];
+    pattern = msg('{label}: {band}', { label: worstDomain.domain.label, band: worstDomain.band.label });
+    meaning = [
+      msg('Your {label} subscale falls in the "{band}" range. The other subscales are broken out below.', {
+        label: worstDomain.domain.label.toLowerCase(),
+        band: worstDomain.band.label,
+      }),
+      screeningNote,
+    ];
+    strengths = domains.map((domain) =>
+      domain.band
+        ? msg('{label}: {score} ({band})', { label: domain.label, score: domain.score, band: domain.band.label })
+        : msg('{label}: {score}', { label: domain.label, score: domain.score }),
+    );
+    growthAreas = [repeatNote, msg('If a subscale feels heavy, share the result with a professional.')];
     nonMeaning = nonMeaningBySignal.screener;
   } else if (isTraitProfile) {
     const { topLevel, highest, lowest } = describeTopLevelDomains(domains);
     const profile = matchProfile(test, domains);
     const top = domainDefinition(test, highest[0].id);
-    const rangeNote = "Levels are positions on this scale's own range, not comparisons with other people.";
-    pattern = profile?.label ?? `Most pronounced: ${highest[0].label}`;
-    meaning = profile
-      ? `${profile.description} ${rangeNote}`
-      : top?.description
-        ? `${top.label}: ${top.description} ${top.tip ? `Try this: ${top.tip}` : ''}`.trim()
-        : `Across the ${topLevel.length} areas measured, you scored highest on ${highest.map((item) => item.label).join(' and ')} and lowest on ${lowest.map((item) => item.label).join(' and ')}. ${rangeNote}`;
-    strengths = highest.map((domain) => `${domain.label} — ${levelWords[rangeLevel(domain.percent)].toLowerCase()} (${domain.percent}%)`);
-    growthAreas = lowest.map((domain) => `${domain.label} — ${levelWords[rangeLevel(domain.percent)].toLowerCase()} (${domain.percent}%)`);
+    const rangeNote = msg("Levels are positions on this scale's own range, not comparisons with other people.");
+    pattern = profile ? msg(profile.label) : msg('Most pronounced: {label}', { label: highest[0].label });
+    if (profile) meaning = [msg(profile.description), rangeNote];
+    else if (top?.description) {
+      meaning = [msg('{label}:', { label: top.label }), msg(top.description)];
+      if (top.tip) meaning.push(msg('Try this:'), msg(top.tip));
+    } else {
+      meaning = [
+        msg('Across the {count} areas measured, these stood out as highest: {names}.', { count: topLevel.length, names: highest.map((item) => item.label).join(', ') }),
+        msg('Lowest: {names}.', { names: lowest.map((item) => item.label).join(', ') }),
+        rangeNote,
+      ];
+    }
+    const describe = (domain: DomainScore) =>
+      msg('{label} — {level} ({percent}%)', { label: domain.label, level: levelWords[rangeLevel(domain.percent)].toLowerCase(), percent: domain.percent });
+    strengths = highest.map(describe);
+    growthAreas = lowest.map(describe);
     nonMeaning = nonMeaningBySignal.trait;
   } else {
     const good = direction === 'better' ? level === 'high' : direction === 'worse' ? level === 'low' : undefined;
     const theme = test.category.toLowerCase();
-    pattern = `${levelWords[level]} ${direction === 'worse' ? 'strain' : 'score'} on this scale`;
-    meaning =
+    pattern = msg(direction === 'worse' ? '{level} strain on this scale' : '{level} score on this scale', { level: levelWords[level] });
+    const sentence =
       good === true
-        ? `Your answers (${scoreLine}) suggest ${theme} is a relatively steady area for you right now.`
+        ? 'Your answers ({score} of a possible {min}–{max}) suggest {theme} is a relatively steady area for you right now.'
         : good === false
-          ? `Your answers (${scoreLine}) suggest ${theme} is taking more out of you right now. A small next step will help more than a full reset.`
-          : `Your answers (${scoreLine}) sit in the middle of this scale — some parts of ${theme} are working, some are not.`;
-    strengths = [`Score: ${scoreLine}`];
-    growthAreas = ['Pick one answer that surprised you and write down why.'];
+          ? 'Your answers ({score} of a possible {min}–{max}) suggest {theme} is taking more out of you right now. A small next step will help more than a full reset.'
+          : 'Your answers ({score} of a possible {min}–{max}) sit in the middle of this scale — some parts of {theme} are working, some are not.';
+    meaning = [msg(sentence, { ...range, theme })];
+    strengths = [scoreLine];
+    growthAreas = [msg('Pick one answer that surprised you and write down why.')];
     nonMeaning = isScreener ? nonMeaningBySignal.screener : nonMeaningBySignal.reflection;
   }
 
@@ -324,10 +349,11 @@ export function toResultSummaryFromBreakdown(
     maxScore: breakdown.maxScore,
     higherIs: direction,
     band,
-    pattern,
-    strengths,
-    growthAreas,
-    meaning,
+    pattern: formatEnglish(pattern),
+    strengths: strengths.map(formatEnglish),
+    growthAreas: growthAreas.map(formatEnglish),
+    meaning: meaning.map(formatEnglish).join(' '),
+    i18n: { pattern, meaning, strengths, growthAreas },
     nonMeaning,
     createdAt: new Date().toISOString(),
     crisisSignal,

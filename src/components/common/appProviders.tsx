@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
+import { ServiceWorker } from '@/components/common/serviceWorker';
 import { ThemeProvider } from '@/components/common/themeProvider';
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -10,6 +11,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>{children}</ThemeProvider>
+      <ServiceWorker />
     </QueryClientProvider>
   );
 }

@@ -10,6 +10,8 @@ export const aiModes = [
   'journal-prompts',
 ] as const satisfies readonly AIInterpretationMode[];
 
+const localeSchema = z.enum(['en', 'fr', 'ar']).default('en');
+
 const shortText = z.string().trim().max(400);
 
 /** The only result data that ever leaves the device: no answers, no profile, no notes. */
@@ -33,10 +35,12 @@ export type AIResultContext = z.infer<typeof resultContextSchema>;
 
 export const interpretRequestSchema = z.object({
   mode: z.enum(aiModes),
+  locale: localeSchema,
   context: resultContextSchema,
 });
 
 export const chatRequestSchema = z.object({
+  locale: localeSchema,
   context: resultContextSchema,
   messages: z
     .array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().trim().min(1).max(1500) }))

@@ -45,7 +45,7 @@ Status legend: ✅ done · 🚧 in progress · ⬜ not started
 | ✅ B15 | Saved thoughts can't be deleted, edited, searched or created by hand (the `note` source type is unused) | `saved-thoughts` | Medium |
 | ✅ B16 | Individual results can't be viewed as a list or deleted. Only the latest result shows on the dashboard | — | Medium |
 | ✅ B17 | The check-in "reflection" is one hardcoded sentence keyed only on stress, and check-in history isn't shown anywhere | `app/check-in/page.tsx` | Medium |
-| B18 | The theme ignores `prefers-color-scheme` on first visit | `layout.tsx`, `theme-provider.tsx` | Low |
+| ✅ B18 | The theme ignores `prefers-color-scheme` on first visit | `layout.tsx`, `theme-provider.tsx` | Low |
 
 ## 3. Wrong or fake data
 
@@ -54,7 +54,7 @@ Status legend: ✅ done · 🚧 in progress · ⬜ not started
 | ✅ D1 | **IPIP-NEO-120 has no reverse keying at all.** Items like "Am not easily annoyed", "Remain calm under pressure", "Avoid contacts with others" and "Cheat to get ahead" are scored as if agreeing raised the trait. About half the 120 items are reverse-keyed in the published key | `data/tests.ts` |
 | ✅ D2 | **Big Five / IPIP-NEO are scored as one grand total.** Summing five independent traits into one number means nothing. They need per-domain (and for NEO, per-facet) scoring | `data/tests.ts` |
 | ✅ D3 | **The IPIP curated pack declares `domain-sum` but defines no domains**, so five unrelated constructs (cognitive failures, locus of control, order, optimism, private self-consciousness) are summed into one number | `data/tests.ts` |
-| D4 | IPIP "Big Five 50" is not Goldberg's published 50-item marker set. It's the positively keyed half of the 100-item set, with 45 of 50 items keyed the same way (heavy acquiescence bias) | `data/tests.ts` |
+| ✅ D4 | IPIP "Big Five 50" is not Goldberg's published 50-item marker set. It's the positively keyed half of the 100-item set, with 45 of 50 items keyed the same way (heavy acquiescence bias) | `data/tests.ts` |
 | ✅ D5 | PSS-10, Rosenberg and C-SSRS have no interpretation bands (see B5) | `data/tests.ts` |
 | ✅ D6 | `keyPatterns` on every result ("Overall clarity", "Current strain", "Follow-through" = score + 8, "Recovery room") is invented arithmetic and is shown as a "Key pattern map" | `utils/scoring/index.ts` |
 | ✅ D7 | "Top strengths" and "Growth areas" are generic strings chosen only by score and test tone ("Clear self-awareness", "Quick clarity"), with no link to the answers given | `utils/scoring/index.ts` |
@@ -65,7 +65,7 @@ Status legend: ✅ done · 🚧 in progress · ⬜ not started
 | ✅ D12 | Pending licensed placeholders all point `sourceUrl` at ipip.ori.org and are all categorised "Personality" (WAIS, BDI, Epworth…) | `data/tests.ts` |
 | ✅ D13 | User-facing descriptions contain internal notes: "(licensed + caution handling)", "metadata ready, full item payload pending authoritative import" | `data/tests.ts` |
 | ✅ D14 | IPIP-NEO-300 `sourceUrl` points at the Korean translation page | `data/tests.ts` |
-| 🚧 D15 | Crisis resources are US-only, plus findahelpline. Nothing is region-aware | `data/crisis-resources.ts` |
+| ✅ D15 | Crisis resources are US-only, plus findahelpline. Nothing is region-aware | `data/crisis-resources.ts` |
 
 ---
 
@@ -120,11 +120,11 @@ Every tool on `/reflection-tools` is currently just a title card. Make each one 
 - ✅ Zod-validated request, payload cap, upstream timeout, proper status codes (B8, B9)
 - ✅ Expose all six modes (B10)
 - ✅ Real follow-up chat grounded in the result (B3) — routes verified for validation and error codes; a live Groq reply has not been verified yet
-- ⬜ Streaming responses
-- ⬜ Basic per-IP rate limit (needs a store if deployed serverless)
+- ✅ Streaming responses
+- ✅ Basic per-IP rate limit (in memory; a multi-instance deployment would need a shared store)
 
 ### Still open from Phases 1–3
-- D4: swap the Big Five 50 items for Goldberg's published, balanced-keying 50-item marker set
+- ✅ D4: Big Five 50 now uses Goldberg's published, balanced-keying marker set
 
 ### Phase 5 — Content
 - ✅ Rewrite the 15 templated "original" tests into real, distinct item sets with typed outcomes — ~190 original items; style tests name the most pronounced style, attachment and social battery resolve to quadrant profiles, the rest get bands plus the area that most needs attention (D11)
@@ -134,21 +134,26 @@ Every tool on `/reflection-tools` is currently just a title card. Make each one 
   - ⬜ K10, ASRS v1.1 — Harvard NCS pages returned 503 on every attempt; retry
   - ⬜ SCS-SF, UCLA-3 — no licence statement found on the official pages; ask the authors or skip
   - ⬜ Brief Resilience Scale — not checked yet
-- 🚧 Region-aware crisis resources (D15) — US, Canada, UK, Ireland and France done from each service's own site; country picker guessed from browser language. **Algeria, Morocco and Tunisia are waiting**: the only sources found were Wikipedia and they conflict (Algeria ambulance 14 vs civil defence 1021), so those countries fall back to "local emergency number + findahelpline" until the numbers are confirmed locally
-- 🚧 Arabic and French locales with RTL — locale switcher, `lang`/`dir` before first paint, Noto Sans Arabic, logical spacing so layouts mirror; nav, footer and home page translated. Still English: every other page's UI copy, tools, results copy, and all questionnaires and articles (clinical screeners need validated official translations — a notice says so in FR/AR)
+- ✅ Region-aware crisis resources (D15) — US, Canada, UK, Ireland and France from each service's own site; Algeria, Morocco and Tunisia from UK government travel advice (gendarmerie 1055 and Tunisian SAMU 190 also confirmed officially). **To confirm by a person:** the other Maghreb numbers
+- ✅ Arabic and French across the interface, tools, original tests and articles, guarded by a coverage test. **To do by a person:** native review; validated translations of the published questionnaires
 
 ### Phase 6 — Quality
 - ✅ Unit tests for the scoring engine. Every published instrument has a fixture with a known expected score and band, including mixed answers on each side of every cutoff for PHQ-8/2, GAD-7/2, AUDIT, AUDIT-C, WHO-5, PCL-5 (with cluster attribution) and SWLS
-- ⬜ Playwright smoke flows: take a test → result → save → dashboard; check-in; export/import
+- ✅ Playwright flows: test → result → save → dashboard, crisis path, check-in, export/erase/import, offline, every screen in LTR and RTL
 - ✅ Accessible choice controls: radio semantics, keyboard arrows, visible filled state (B12)
 - ✅ Answer timing: visible-time duration, per-question latency and changed answers on every result, with a rushed-run notice under 2 s/item
-- ⬜ `prefers-color-scheme` default (B18)
-- ⬜ PWA/offline (the app already works without a server)
-- ⬜ Content-Security-Policy headers
+- ✅ `prefers-color-scheme` default (B18)
+- ✅ PWA/offline
+- ✅ Content-Security-Policy headers
 
 ---
 
-## 5. Decisions still open
-- **Licensed instruments** (MMPI, BDI, WAIS, …): license them or drop them. They're hidden today, and the placeholders add 21 dead entries to the data file.
-- **PSS-10 and MDQ** are copyrighted but commonly used for free in non-commercial settings. Confirm they're acceptable for this app's use, or gate them like the others.
-- **Deploy target**: the AI route needs a key and rate limiting before any public deploy.
+## 5. Needs a person
+- Confirm the Algeria, Morocco and Tunisia emergency numbers, and whether a national suicide or mental health helpline exists (none found on an official page).
+- Read the French and Arabic text as a native speaker.
+- Licences: ASRS v1.1 is free with attribution (NYU) but its item text could not be read from an official page; K10 and Brief Resilience Scale need their terms read on the official pages (Harvard returned 503); SCS-SF and UCLA-3 publish no licence.
+- PSS-10 and MDQ are copyrighted; confirm non-commercial use is acceptable.
+- Deploy: set `GROQ_API_KEY` and `NEXT_PUBLIC_APP_URL`. Commercial instruments stay out unless licensed (their empty placeholders were removed).
+
+## 6. Added on 2026-12-25
+Safety plan, printable report, Ctrl+K search, mood calendar and check-in links, breathing, grounding and three good things tools.

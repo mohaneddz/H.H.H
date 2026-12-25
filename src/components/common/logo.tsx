@@ -1,13 +1,17 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { cn } from '@/utils/cn';
+import { useLocale } from '@/i18n/useLocale';
 
 export function Logo({ compact = false }: { compact?: boolean }) {
+  const { tx } = useLocale();
   return (
     <Link href='/' className='inline-flex items-center gap-2'>
       <Image
         src='/images/brand/happy-healthy-human-logo.png'
-        alt='Happy Healthy Human logo'
+        alt={tx('Happy Healthy Human logo')}
         width={28}
         height={28}
         className='brand-logo h-7 w-7 rounded-sm object-contain'

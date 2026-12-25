@@ -11,9 +11,14 @@ import { useProfile } from '@/hooks/useProfile';
 import { usePersonalData } from '@/hooks/usePersonalData';
 import { accentOptions, avatarEmojiOptions, clearProfile, fileToAvatarDataUrl } from '@/utils/storage/profile';
 import { clearPersonalData } from '@/utils/storage/personalData';
+import { clearSafetyPlan, mergeSafetyPlans, parseSafetyPlan, readSafetyPlan, writeSafetyPlan } from '@/utils/storage/safetyPlan';
 import { cn } from '@/utils/cn';
+import { formatDate } from '@/utils/formatting';
+import { useLocale } from '@/i18n/useLocale';
+import { Tx } from '@/i18n/translated';
 
 export function ProfilePageClient() {
+  const { tx } = useLocale();
   const { profile, updateProfile, hasProfile } = useProfile();
   const { checkIns, results, savedThoughts, drafts, importSnapshot } = usePersonalData();
 
@@ -63,7 +68,8 @@ export function ProfilePageClient() {
         return;
       }
       const added = importSnapshot(parsed);
-      setImportMessage(added ? `Imported ${added} new ${added === 1 ? 'entry' : 'entries'}. Anything already here was left as it was.` : 'Everything in that file is already on this device.');
+      writeSafetyPlan(mergeSafetyPlans(readSafetyPlan(), parseSafetyPlan(parsed.safetyPlan)));
+      setImportMessage(added ? tx('New entries imported: {count}. Anything already here was left as it was.', { count: added }) : 'Everything in that file is already on this device.');
     } catch {
       setImportMessage('Could not read that file. Pick a .json export from this app.');
     }
@@ -77,6 +83,7 @@ export function ProfilePageClient() {
       checkIns,
       savedThoughts,
       drafts,
+      safetyPlan: readSafetyPlan(),
     };
 
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -96,6 +103,7 @@ export function ProfilePageClient() {
 
     clearPersonalData();
     clearProfile();
+    clearSafetyPlan();
     setDeletePhrase('');
     setDeleteMessage('All local data erased from this device.');
   };
@@ -103,15 +111,15 @@ export function ProfilePageClient() {
   return (
     <AppShell className='space-y-5'>
       <section className='space-y-2'>
-        <h1 className='font-heading text-5xl text-[var(--color-text-strong)]'>Your profile</h1>
+        <h1 className='font-heading text-5xl text-[var(--color-text-strong)]'><Tx>Your profile</Tx></h1>
         <p className='max-w-2xl text-[var(--color-muted)]'>
-          There is no account and no sign-in. Everything below is stored only in this browser, on this device.
+          <Tx>There is no account and no sign-in. Everything below is stored only in this browser, on this device.</Tx>
         </p>
       </section>
 
       {!hasProfile ? (
         <Card className='border-[var(--color-warning-border)] bg-[var(--color-warning-bg)] text-[var(--color-warning-text)]'>
-          <p className='text-sm'>Pick a name and an avatar so results and check-ins feel like yours. You can change both any time.</p>
+          <p className='text-sm'><Tx>Pick a name and an avatar so results and check-ins feel like yours. You can change both any time.</Tx></p>
         </Card>
       ) : null}
 
@@ -119,16 +127,16 @@ export function ProfilePageClient() {
         <div className='flex items-center gap-4'>
           <Avatar profile={profile} size={64} />
           <div className='min-w-0'>
-            <p className='font-heading text-2xl text-[var(--color-text-strong)]'>{profile.displayName.trim() || 'Unnamed'}</p>
+            <p className='font-heading text-2xl text-[var(--color-text-strong)]'>{profile.displayName.trim() || tx('Unnamed')}</p>
             <p className='text-sm text-[var(--color-muted)]'>
-              {profile.createdAt ? `On this device since ${new Date(profile.createdAt).toLocaleDateString()}` : 'Not saved yet'}
+              {profile.createdAt ? tx('On this device since {date}', { date: formatDate(profile.createdAt) }) : tx('Not saved yet')}
             </p>
           </div>
         </div>
 
         <div className='space-y-2'>
           <label htmlFor='display-name' className='text-sm font-semibold text-[var(--color-text)]'>
-            What should we call you?
+            <Tx>What should we call you?</Tx>
           </label>
           <div className='flex flex-wrap gap-2'>
             <Input
@@ -136,15 +144,15 @@ export function ProfilePageClient() {
               className='max-w-xs'
               value={nameValue}
               maxLength={48}
-              placeholder='Your name or a nickname'
+              placeholder={tx('Your name or a nickname')}
               onChange={(event) => setNameDraft(event.target.value)}
             />
-            <Button onClick={saveName}>{savedNote ? 'Saved' : 'Save'}</Button>
+            <Button onClick={saveName}>{savedNote ? tx('Saved') : tx('Save')}</Button>
           </div>
         </div>
 
         <div className='space-y-2'>
-          <p className='text-sm font-semibold text-[var(--color-text)]'>Avatar</p>
+          <p className='text-sm font-semibold text-[var(--color-text)]'><Tx>Avatar</Tx></p>
           <div className='flex flex-wrap gap-2'>
             {avatarEmojiOptions.map((emoji) => {
               const active = profile.avatarKind === 'emoji' && profile.avatarEmoji === emoji;
@@ -152,7 +160,7 @@ export function ProfilePageClient() {
                 <button
                   key={emoji}
                   type='button'
-                  aria-label={`Use ${emoji} as avatar`}
+                  aria-label={tx('Use {emoji} as avatar', { emoji })}
                   aria-pressed={active}
                   onClick={() => updateProfile({ avatarKind: 'emoji', avatarEmoji: emoji })}
                   className={cn(
@@ -181,22 +189,22 @@ export function ProfilePageClient() {
             />
             <Button variant='secondary' onClick={() => fileInputRef.current?.click()}>
               <Upload size={14} />
-              Upload a picture
+              <Tx>Upload a picture</Tx>
             </Button>
             {profile.avatarImage ? (
               <Button variant='ghost' onClick={() => updateProfile({ avatarKind: 'emoji', avatarImage: undefined })}>
-                Remove picture
+                <Tx>Remove picture</Tx>
               </Button>
             ) : null}
           </div>
           <p className='text-xs text-[var(--color-muted)]'>
-            Pictures are cropped and shrunk in your browser before being saved locally. Nothing is uploaded anywhere.
+            <Tx>Pictures are cropped and shrunk in your browser before being saved locally. Nothing is uploaded anywhere.</Tx>
           </p>
-          {avatarError ? <p className='text-sm text-[var(--color-danger-text)]'>{avatarError}</p> : null}
+          {avatarError ? <p className='text-sm text-[var(--color-danger-text)]'>{tx(avatarError)}</p> : null}
         </div>
 
         <div className='space-y-2'>
-          <p className='text-sm font-semibold text-[var(--color-text)]'>Accent</p>
+          <p className='text-sm font-semibold text-[var(--color-text)]'><Tx>Accent</Tx></p>
           <div className='flex flex-wrap gap-2'>
             {accentOptions.map((accent) => {
               const active = profile.accent === accent.value;
@@ -204,7 +212,7 @@ export function ProfilePageClient() {
                 <button
                   key={accent.value}
                   type='button'
-                  aria-label={accent.label}
+                  aria-label={tx(accent.label)}
                   aria-pressed={active}
                   onClick={() => updateProfile({ accent: accent.value })}
                   className={cn(
@@ -222,19 +230,19 @@ export function ProfilePageClient() {
       </Card>
 
       <Card className='space-y-4'>
-        <h2 className='font-heading text-3xl'>What is stored on this device</h2>
+        <h2 className='font-heading text-3xl'><Tx>What is stored on this device</Tx></h2>
         <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
           {stats.map((stat) => (
             <div key={stat.label} className='rounded-[1.2rem] border border-[var(--color-border)] p-3'>
               <p className='font-heading text-3xl text-[var(--color-text-strong)]'>{stat.value}</p>
-              <p className='text-sm text-[var(--color-muted)]'>{stat.label}</p>
+              <p className='text-sm text-[var(--color-muted)]'>{tx(stat.label)}</p>
             </div>
           ))}
         </div>
         <div className='flex flex-wrap gap-2'>
           <Button variant='secondary' onClick={exportData}>
             <Download size={14} />
-            Export everything as JSON
+            <Tx>Export everything as JSON</Tx>
           </Button>
           <input
             ref={importInputRef}
@@ -248,29 +256,28 @@ export function ProfilePageClient() {
           />
           <Button variant='secondary' onClick={() => importInputRef.current?.click()}>
             <FileUp size={14} />
-            Import an export
+            <Tx>Import an export</Tx>
           </Button>
         </div>
-        {importMessage ? <p className='text-sm text-[var(--color-muted)]' aria-live='polite'>{importMessage}</p> : null}
+        {importMessage ? <p className='text-sm text-[var(--color-muted)]' aria-live='polite'>{tx(importMessage)}</p> : null}
       </Card>
 
       <Card className='space-y-3 border-[var(--color-danger-border)] bg-[var(--color-danger-bg)]'>
-        <h2 className='font-heading text-3xl text-[var(--color-danger-text)]'>Erase local data</h2>
+        <h2 className='font-heading text-3xl text-[var(--color-danger-text)]'><Tx>Erase local data</Tx></h2>
         <p className='text-sm text-[var(--color-muted)]'>
-          Clearing your browser data does the same thing. This removes your profile, results, check-ins, saved thoughts, and
-          any test in progress. It cannot be undone, so export first if you want a copy.
+          <Tx>Clearing your browser data does the same thing. This removes your profile, results, check-ins, saved thoughts, your safety plan and any test in progress. It cannot be undone, so export first if you want a copy.</Tx>
         </p>
         <Input
           className='max-w-xs'
           value={deletePhrase}
           onChange={(event) => setDeletePhrase(event.target.value)}
-          placeholder='Type DELETE to confirm'
-          aria-label='Type DELETE to confirm erasing local data'
+          placeholder={tx('Type DELETE to confirm')}
+          aria-label={tx('Type DELETE to confirm erasing local data')}
         />
-        {deleteMessage ? <p className='text-sm text-[var(--color-danger-text)]'>{deleteMessage}</p> : null}
+        {deleteMessage ? <p className='text-sm text-[var(--color-danger-text)]'>{tx(deleteMessage)}</p> : null}
         <Button variant='secondary' onClick={wipeEverything}>
           <Trash2 size={14} />
-          Erase everything
+          <Tx>Erase everything</Tx>
         </Button>
       </Card>
     </AppShell>

@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { routes } from '@/config/routes';
 import { usePersonalData } from '@/hooks/usePersonalData';
 import { formatShortDate } from '@/utils/formatting';
+import { resultText } from '@/i18n/resultText';
 import { useLocale } from '@/i18n/useLocale';
 
 export function LatestResultTile() {
   const { results, checkIns, isReady } = usePersonalData();
   const latest = results[0];
-  const { t } = useLocale();
+  const { t, tx } = useLocale();
 
   if (!isReady) {
     return <div className='h-full min-h-36 animate-pulse rounded-[1.5rem] bg-[var(--color-surface-soft)]' />;
@@ -38,10 +39,10 @@ export function LatestResultTile() {
       <p className='text-sm text-[var(--color-muted)]'>
         {t('home.latestResult')} · {formatShortDate(latest.createdAt)}
       </p>
-      <h2 className='mt-2 font-heading text-3xl leading-tight text-[var(--color-text-strong)]'>{latest.pattern}</h2>
+      <h2 className='mt-2 font-heading text-3xl leading-tight text-[var(--color-text-strong)]'>{resultText(tx, latest).pattern}</h2>
       <p className='mt-2 text-sm leading-6 text-[var(--color-muted)]'>
-        {latest.testTitle}
-        {checkIns.length ? ` · ${checkIns.length} check-in${checkIns.length === 1 ? '' : 's'} logged` : ''}
+        {tx(latest.testTitle)}
+        {checkIns.length ? ` · ${tx('Check-ins logged: {count}', { count: checkIns.length })}` : ''}
       </p>
     </Link>
   );

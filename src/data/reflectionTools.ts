@@ -15,6 +15,9 @@ export const reflectionToolsData: ReflectionTool[] = [
   { id: 'habit-loop-analyzer', title: 'Habit loop analyzer', description: 'Spot cue, routine and reward, then redesign the loop.', minutes: 5 },
   { id: 'energy-drain-finder', title: 'Energy drain finder', description: 'Map what drains you and what charges you back up.', minutes: 6 },
   { id: 'inkblot-reflection', title: 'Inkblot reflection', description: "Say what you see in Rorschach's ten original inkblots, then see how you went through them.", minutes: 10 },
+  { id: 'breathing-pacer', title: 'Breathing pacer', description: 'Follow a paced breath to settle your body.', minutes: 3 },
+  { id: 'grounding', title: 'Grounding 5-4-3-2-1', description: 'Come back to the present through your five senses.', minutes: 3 },
+  { id: 'three-good-things', title: 'Three good things', description: 'Note what went well today and why.', minutes: 4 },
 ];
 
 export interface EmotionFamily {

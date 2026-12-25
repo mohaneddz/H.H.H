@@ -20,6 +20,8 @@ import {
   type InkblotResponse,
   type Rotation,
 } from '@/utils/inkblot';
+import { Tx } from '@/i18n/translated';
+import { useLocale } from '@/i18n/useLocale';
 
 const maxResponsesPerCard = 5;
 
@@ -50,10 +52,11 @@ function PlateStage({
   pendingPoint: { x: number; y: number } | null;
   onTap: (point: { x: number; y: number }) => void;
 }) {
+  const { tx } = useLocale();
   return (
     <button
       type='button'
-      aria-label={`Card ${plate.roman}. Tap where you see something.`}
+      aria-label={tx('Card {card}. Tap where you see something.', { card: plate.roman })}
       className='relative mx-auto block aspect-square w-full max-w-[34rem] cursor-crosshair overflow-hidden rounded-[1.4rem] border border-[var(--color-border)] bg-[#f4efe6]'
       onClick={(event) => {
         const rect = event.currentTarget.getBoundingClientRect();
@@ -76,24 +79,22 @@ function PlateStage({
 function Intro({ onStart }: { onStart: () => void }) {
   return (
     <Card className='space-y-5 p-6'>
-      <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'>Ten cards, first impressions</h2>
+      <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'><Tx>Ten cards, first impressions</Tx></h2>
       <div className='max-w-2xl space-y-3 text-sm leading-7 text-[var(--color-muted)]'>
         <p>
-          These are the ten original inkblots Hermann Rorschach published in 1921. For each one, say what it might be. There are no
-          right answers, and seeing nothing at all is fine too.
+          <Tx>These are the ten original inkblots Hermann Rorschach published in 1921. For each one, say what it might be. There are no right answers, and seeing nothing at all is fine too.</Tx>
         </p>
         <ul className='list-disc space-y-1 ps-5'>
-          <li>Tap the card to mark where you see something, or leave it unmarked if you mean the whole blot.</li>
-          <li>Turn the card if you want to. People often do.</li>
-          <li>The time until your first answer on each card is noted, the same thing an examiner would write down.</li>
+          <li><Tx>Tap the card to mark where you see something, or leave it unmarked if you mean the whole blot.</Tx></li>
+          <li><Tx>Turn the card if you want to. People often do.</Tx></li>
+          <li><Tx>The time until your first answer on each card is noted, the same thing an examiner would write down.</Tx></li>
         </ul>
         <p className='rounded-xl bg-[var(--color-surface-soft)] p-3'>
-          This is not a Rorschach assessment. A real one is given and scored by a trained examiner using a licensed system. Nothing
-          here scores, labels or diagnoses you; at the end you just see how you went through the cards.
+          <Tx>This is not a Rorschach assessment. A real one is given and scored by a trained examiner using a licensed system. Nothing here scores, labels or diagnoses you; at the end you just see how you went through the cards.</Tx>
         </p>
       </div>
       <Button onClick={onStart}>
-        Show the first card
+        <Tx>Show the first card</Tx>
         <ArrowRight size={14} />
       </Button>
     </Card>
@@ -101,6 +102,7 @@ function Intro({ onStart }: { onStart: () => void }) {
 }
 
 function Summary({ records, onRestart }: { records: InkblotCardRecord[]; onRestart: () => void }) {
+  const { tx } = useLocale();
   const summary = summariseInkblots(records, inkblotPlates);
   const roman = (plate: number) => inkblotPlates[plate - 1]?.roman ?? String(plate);
   const stats = [
@@ -113,11 +115,11 @@ function Summary({ records, onRestart }: { records: InkblotCardRecord[]; onResta
   return (
     <div className='space-y-4'>
       <Card className='space-y-5 p-6'>
-        <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'>How you went through the cards</h2>
+        <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'><Tx>How you went through the cards</Tx></h2>
         <dl className='grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
           {stats.map((stat) => (
             <div key={stat.label} className='rounded-[1rem] bg-[var(--color-surface-soft)] p-3'>
-              <dt className='text-xs text-[var(--color-muted)]'>{stat.label}</dt>
+              <dt className='text-xs text-[var(--color-muted)]'>{tx(stat.label)}</dt>
               <dd className='font-heading text-2xl text-[var(--color-text-strong)]'>{stat.value}</dd>
             </div>
           ))}
@@ -125,34 +127,38 @@ function Summary({ records, onRestart }: { records: InkblotCardRecord[]; onResta
         <ul className='space-y-2 text-sm leading-7 text-[var(--color-muted)]'>
           {summary.slowest && summary.fastest && summary.slowest.plate !== summary.fastest.plate ? (
             <li>
-              Card {roman(summary.fastest.plate)} came quickest ({formatDuration(summary.fastest.reactionMs)}); card{' '}
-              {roman(summary.slowest.plate)} took longest ({formatDuration(summary.slowest.reactionMs)}). The slow ones are often worth a
-              second look: what made them harder to name?
+              {tx('Card {fast} came quickest ({fastTime}); card {slow} took longest ({slowTime}). The slow ones are often worth a second look: what made them harder to name?', {
+                fast: roman(summary.fastest.plate),
+                fastTime: formatDuration(summary.fastest.reactionMs),
+                slow: roman(summary.slowest.plate),
+                slowTime: formatDuration(summary.slowest.reactionMs),
+              })}
             </li>
           ) : null}
           {summary.colourReactionMs !== null && summary.greyReactionMs !== null ? (
             <li>
-              On average you took {formatDuration(summary.colourReactionMs)} on the coloured cards and{' '}
-              {formatDuration(summary.greyReactionMs)} on the black-and-grey ones. Examiners have long noted this difference; on its own it
-              says nothing about you.
+              {tx('On average you took {colour} on the coloured cards and {grey} on the black-and-grey ones. Examiners have long noted this difference; on its own it says nothing about you.', {
+                colour: formatDuration(summary.colourReactionMs),
+                grey: formatDuration(summary.greyReactionMs),
+              })}
             </li>
           ) : null}
           <li>
-            {summary.wholeResponses} of {summary.responses} answers used the whole blot; the rest picked out a part of it.
+            {tx('{whole} of {total} answers used the whole blot; the rest picked out a part of it.', { whole: summary.wholeResponses, total: summary.responses })}
           </li>
-          {summary.passed.length ? <li>Nothing came to mind on card{summary.passed.length > 1 ? 's' : ''} {summary.passed.map(roman).join(', ')}.</li> : null}
+          {summary.passed.length ? <li>{tx('Nothing came to mind on card {cards}', { cards: summary.passed.map(roman).join(', ') })}.</li> : null}
         </ul>
         <div className='flex flex-wrap gap-3'>
           <SaveToThoughtsButton
             toolId='inkblot-reflection'
-            title='What I saw in the inkblots'
-            content={describeInkblotSession(records, inkblotPlates)}
+            title={tx('What I saw in the inkblots')}
+            content={describeInkblotSession(records, inkblotPlates, tx)}
             tags={['inkblots']}
             disabled={!summary.responses}
           />
           <Button variant='secondary' onClick={onRestart}>
             <RotateCcw size={14} />
-            Go through them again
+            <Tx>Go through them again</Tx>
           </Button>
         </div>
       </Card>
@@ -163,13 +169,13 @@ function Summary({ records, onRestart }: { records: InkblotCardRecord[]; onResta
           return (
             <Card key={record.plate} className='flex gap-4 p-4'>
               <div className='relative h-20 w-24 flex-none overflow-hidden rounded-xl bg-[#f4efe6]'>
-                <Image src={plate.src} alt={`Card ${plate.roman}`} fill sizes='6rem' className='object-contain p-1' />
+                <Image src={plate.src} alt={tx('Card {card}', { card: plate.roman })} fill sizes='6rem' className='object-contain p-1' />
               </div>
               <div className='min-w-0 space-y-1 text-sm'>
                 <p className='font-semibold text-[var(--color-text-strong)]'>
-                  Card {plate.roman}
+                  {tx('Card {card}', { card: plate.roman })}
                   <span className='ms-2 font-normal tabular-nums text-[var(--color-muted)]'>
-                    {record.reactionMs !== null ? `first answer in ${formatDuration(record.reactionMs)}` : 'passed'}
+                    {record.reactionMs !== null ? tx('first answer in {time}', { time: formatDuration(record.reactionMs) }) : tx('nothing')}
                   </span>
                 </p>
                 {record.responses.length ? (
@@ -178,8 +184,8 @@ function Summary({ records, onRestart }: { records: InkblotCardRecord[]; onResta
                       <li key={index}>
                         {response.text}
                         <span className='ms-1 text-xs'>
-                          {response.point ? '' : '· whole'}
-                          {response.rotation ? ` · held ${orientationMarks[response.rotation]}` : ''}
+                          {response.point ? '' : `· ${tx('whole')}`}
+                          {response.rotation ? ` · ${tx('held {mark}', { mark: orientationMarks[response.rotation] })}` : ''}
                         </span>
                       </li>
                     ))}
@@ -197,6 +203,7 @@ function Summary({ records, onRestart }: { records: InkblotCardRecord[]; onResta
 }
 
 export function InkblotTool() {
+  const { tx } = useLocale();
   const [phase, setPhase] = useState<'intro' | 'cards' | 'summary'>('intro');
   const [cardIndex, setCardIndex] = useState(0);
   const [records, setRecords] = useState<InkblotCardRecord[]>([]);
@@ -278,13 +285,13 @@ export function InkblotTool() {
       <Card className='space-y-4 p-4 sm:p-5'>
         <div className='flex items-center justify-between gap-3'>
           <p className='text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'>
-            Card {plate.roman} · {cardIndex + 1} of {inkblotPlates.length}
+            {tx('Card {card}', { card: plate.roman })} · {tx('Card {current} of {total}', { current: cardIndex + 1, total: inkblotPlates.length })}
           </p>
           <div className='flex gap-2'>
-            <Button variant='secondary' size='sm' onClick={() => rotate(-1)} aria-label='Turn the card left'>
+            <Button variant='secondary' size='sm' onClick={() => rotate(-1)} aria-label={tx('Turn the card left')}>
               <RotateCcw size={14} />
             </Button>
-            <Button variant='secondary' size='sm' onClick={() => rotate(1)} aria-label='Turn the card right'>
+            <Button variant='secondary' size='sm' onClick={() => rotate(1)} aria-label={tx('Turn the card right')}>
               <RotateCw size={14} />
             </Button>
           </div>
@@ -303,7 +310,7 @@ export function InkblotTool() {
       </Card>
 
       <Card className='flex flex-col gap-4 p-5'>
-        <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'>What might this be?</h2>
+        <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'><Tx>What might this be?</Tx></h2>
 
         <form
           className='space-y-3'
@@ -318,27 +325,27 @@ export function InkblotTool() {
               if (!text && event.target.value) markFirstResponse();
               setText(event.target.value);
             }}
-            placeholder='Two people dancing, a moth, a mask…'
+            placeholder={tx('Two people dancing, a moth, a mask…')}
             maxLength={120}
             autoFocus
             disabled={responses.length >= maxResponsesPerCard}
             className='h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm outline-none focus:border-[var(--color-primary)]'
-            aria-label='What you see'
+            aria-label={tx('What you see')}
           />
           <div className='flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--color-muted)]'>
             <span>
               {pendingPoint ? (
                 <button type='button' className='inline-flex items-center gap-1 underline' onClick={() => setPendingPoint(null)}>
                   <X size={12} />
-                  Use the whole blot instead
+                  <Tx>Use the whole blot instead</Tx>
                 </button>
               ) : (
-                'Whole blot — tap the card to point at a part'
+                tx('Whole blot — tap the card to point at a part')
               )}
             </span>
             <Button type='submit' size='sm' disabled={!text.trim() || responses.length >= maxResponsesPerCard}>
               <Plus size={14} />
-              Add
+              <Tx>Add</Tx>
             </Button>
           </div>
         </form>
@@ -351,10 +358,10 @@ export function InkblotTool() {
                   {index + 1}
                 </span>
                 <span className='min-w-0 flex-1 truncate text-[var(--color-text)]'>{response.text}</span>
-                <span className='text-xs text-[var(--color-muted)]'>{response.point ? 'part' : 'whole'}</span>
+                <span className='text-xs text-[var(--color-muted)]'>{response.point ? '' : tx('whole')}</span>
                 <button
                   type='button'
-                  aria-label={`Remove ${response.text}`}
+                  aria-label={tx('Remove {text}', { text: response.text })}
                   className='text-[var(--color-muted)] hover:text-[var(--color-text)]'
                   onClick={() => setResponses((prev) => prev.filter((_, itemIndex) => itemIndex !== index))}
                 >
@@ -364,18 +371,18 @@ export function InkblotTool() {
             ))}
           </ol>
         ) : (
-          <p className='text-sm leading-7 text-[var(--color-muted)]'>Say the first thing that comes to mind. You can add more than one.</p>
+          <p className='text-sm leading-7 text-[var(--color-muted)]'><Tx>Say the first thing that comes to mind. You can add more than one.</Tx></p>
         )}
 
         <div className='mt-auto flex flex-wrap justify-end gap-2'>
           {responses.length ? (
             <Button onClick={finishCard}>
-              {cardIndex === inkblotPlates.length - 1 ? 'See how you went through them' : 'Next card'}
+              {cardIndex === inkblotPlates.length - 1 ? tx('See how you went through them') : tx('Next card')}
               <ArrowRight size={14} />
             </Button>
           ) : (
             <Button variant='secondary' onClick={finishCard}>
-              Nothing comes to mind
+              <Tx>Nothing comes to mind</Tx>
             </Button>
           )}
         </div>

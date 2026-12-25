@@ -6,6 +6,7 @@ import { AppShell } from '@/components/common/appShell';
 import { ToolRenderer } from '@/components/tools/toolRenderer';
 import { routes } from '@/config/routes';
 import { reflectionToolsData } from '@/data/reflectionTools';
+import { Tx } from '@/i18n/translated';
 
 export function generateStaticParams() {
   return reflectionToolsData.map((tool) => ({ id: tool.id }));
@@ -26,11 +27,12 @@ export default async function ReflectionToolPage({ params }: { params: Promise<{
     <AppShell className='space-y-5'>
       <Link href={routes.reflectionTools} className='inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-[var(--color-text)]'>
         <ArrowLeft size={14} />
-        All tools
+        <Tx>All tools</Tx>
       </Link>
       <section className='space-y-2'>
-        <h1 className='font-heading text-5xl text-[var(--color-text-strong)]'>{tool.title}</h1>
-        <p className='max-w-2xl text-[var(--color-muted)]'>{tool.description} Nothing you type leaves this device unless you save it — and even then it stays in this browser.</p>
+        <h1 className='font-heading text-5xl text-[var(--color-text-strong)]'><Tx>{tool.title}</Tx></h1>
+        <p className='max-w-2xl text-[var(--color-muted)]'>
+          <Tx>{tool.description}</Tx>{' '}<Tx>Nothing you type leaves this device unless you save it — and even then it stays in this browser.</Tx></p>
       </section>
       <ToolRenderer tool={tool} />
     </AppShell>

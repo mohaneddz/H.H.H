@@ -1,10 +1,16 @@
+'use client';
+
+import Link from 'next/link';
 import { TriangleAlert } from 'lucide-react';
+import { routes } from '@/config/routes';
+import { useLocale } from '@/i18n/useLocale';
 import { Card } from '@/components/ui/card';
 import { crisisCopy } from '@/data/crisisResources';
 import { CrisisResourceList } from '@/components/common/crisisResourceList';
 import type { CrisisSignal } from '@/types/result';
 
 export function CrisisResourceCard({ signal }: { signal: CrisisSignal }) {
+  const { tx } = useLocale();
   const copy = crisisCopy[signal.level];
   const tone = signal.level === 'urgent' ? 'danger' : 'warning';
 
@@ -19,11 +25,12 @@ export function CrisisResourceCard({ signal }: { signal: CrisisSignal }) {
       <div className='flex items-start gap-2'>
         <TriangleAlert size={18} className='mt-0.5 shrink-0' />
         <div>
-          <h2 className='font-heading text-2xl'>{copy.title}</h2>
-          <p className='mt-1 text-sm leading-6'>{copy.body}</p>
+          <h2 className='font-heading text-2xl'>{tx(copy.title)}</h2>
+          <p className='mt-1 text-sm leading-6'>{tx(copy.body)}</p>
         </div>
       </div>
       <CrisisResourceList />
+      <Link href={routes.safetyPlan} className='inline-block text-sm font-semibold underline'>{tx('Make or open your safety plan')}</Link>
     </Card>
   );
 }

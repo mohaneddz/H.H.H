@@ -1,3 +1,5 @@
+import { english, type Translate } from '@/i18n/translate';
+
 export type Intensity = 0 | 1 | 2 | 3;
 
 export const bodyRegions = [
@@ -63,17 +65,17 @@ export function describeFeeling({
   body: Partial<Record<BodyRegionId, Intensity>>;
   needs: string[];
   step: string;
-}): string {
+}, tx: Translate = english): string {
   const felt = bodyRegions
     .filter((region) => (body[region.id] ?? 0) > 0)
-    .map((region) => `${region.label.toLowerCase()} (${intensityWords[body[region.id]!]})`);
+    .map((region) => `${tx(region.label).toLowerCase()} (${tx(intensityWords[body[region.id]!])})`);
 
   return [
-    trigger.trim() ? `What happened: ${trigger.trim()}` : '',
-    feelings.length ? `Feeling: ${feelings.join(', ')}` : '',
-    felt.length ? `In my body: ${felt.join(', ')}` : '',
-    chosenNeeds.length ? `What I need: ${chosenNeeds.join(', ')}` : '',
-    step.trim() ? `Tiny step: ${step.trim()}` : '',
+    trigger.trim() ? tx('What happened: {list}', { list: trigger.trim() }) : '',
+    feelings.length ? tx('Feeling: {name}', { name: feelings.map((item) => tx(item)).join(', ') }) : '',
+    felt.length ? tx('In my body: {list}', { list: felt.join(', ') }) : '',
+    chosenNeeds.length ? tx('What I need: {list}', { list: chosenNeeds.map((item) => tx(item)).join(', ') }) : '',
+    step.trim() ? tx('Tiny step: {text}', { text: tx(step.trim()) }) : '',
   ]
     .filter(Boolean)
     .join('\n');

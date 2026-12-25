@@ -6,9 +6,11 @@ import { LineChart } from '@/components/charts/lineChart';
 import { routes } from '@/config/routes';
 import { formatShortDate } from '@/utils/formatting';
 import type { TestResultSummary } from '@/types/result';
+import { useLocale } from '@/i18n/useLocale';
 
 /** Shows how the same test's score moved across attempts. Needs at least two attempts with a raw score. */
 export function ScoreHistoryCard({ attempts, currentId }: { attempts: TestResultSummary[]; currentId: string }) {
+  const { tx } = useLocale();
   const chronological = attempts
     .filter((attempt) => typeof attempt.rawScore === 'number')
     .sort((left, right) => left.createdAt.localeCompare(right.createdAt));
@@ -25,16 +27,16 @@ export function ScoreHistoryCard({ attempts, currentId }: { attempts: TestResult
     <Card className='space-y-4 border-[var(--color-panel-border)] bg-[var(--color-panel)]'>
       <div className='flex flex-wrap items-baseline justify-between gap-2'>
         <p className='text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'>
-          Across {chronological.length} attempts
+          {tx('Across {count} attempts', { count: chronological.length })}
         </p>
         <p className='text-sm text-[var(--color-muted)]'>
-          {delta === 0 ? 'No change' : `${delta > 0 ? '+' : ''}${delta} since ${formatShortDate(first.createdAt)}`}
-          {improving === true ? ' · moving in a good direction' : improving === false ? ' · worth keeping an eye on' : ''}
+          {delta === 0 ? tx('No change') : tx('{delta} since {date}', { delta: `${delta > 0 ? '+' : ''}${delta}`, date: formatShortDate(first.createdAt) })}
+          {improving === undefined ? '' : ` · ${tx(improving ? 'moving in a good direction' : 'worth keeping an eye on')}`}
         </p>
       </div>
       <LineChart
         labels={chronological.map((attempt) => formatShortDate(attempt.createdAt))}
-        series={[{ id: 'score', label: 'Score', color: 'var(--color-primary)', values: chronological.map((attempt) => attempt.rawScore!) }]}
+        series={[{ id: 'score', label: tx('Score'), color: 'var(--color-primary)', values: chronological.map((attempt) => attempt.rawScore!) }]}
         yMin={latest.minScore ?? 0}
         yMax={latest.maxScore ?? Math.max(...chronological.map((attempt) => attempt.rawScore!))}
       />

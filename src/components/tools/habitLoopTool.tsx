@@ -14,6 +14,8 @@ import {
   suggestRoutines,
   type LoopNode,
 } from '@/utils/reflection/habits';
+import { useLocale } from '@/i18n/useLocale';
+import { Tx } from '@/i18n/translated';
 
 const inputClass =
   'h-11 w-full min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm outline-none focus:border-[var(--color-primary)]';
@@ -40,6 +42,7 @@ function arcBetween(from: number, to: number) {
 }
 
 function Chip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  const { tx } = useLocale();
   return (
     <button
       type='button'
@@ -50,7 +53,7 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
         active ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-surface)]' : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/50',
       )}
     >
-      {label}
+      {tx(label)}
     </button>
   );
 }
@@ -74,9 +77,10 @@ function LoopDiagram({
   oldRoutine: string;
   onSelect: (node: LoopNode) => void;
 }) {
+  const { tx } = useLocale();
   const order: LoopNode[] = ['cue', 'routine', 'reward'];
   return (
-    <svg viewBox='0 0 340 320' className='mx-auto w-full max-w-sm' role='group' aria-label='Habit loop'>
+    <svg viewBox='0 0 340 320' className='mx-auto w-full max-w-sm' role='group' aria-label={tx('Habit loop')}>
       <defs>
         <marker id='loopArrow' viewBox='0 0 10 10' refX='8' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
           <path d='M 0 0 L 10 5 L 0 10 z' fill='var(--color-muted)' />
@@ -96,7 +100,7 @@ function LoopDiagram({
             key={node}
             role='button'
             tabIndex={0}
-            aria-label={`${nodeTitles[node]}: ${values[node] || 'not set'}. Edit.`}
+            aria-label={tx('{node}: {value}. Edit.', { node: tx(nodeTitles[node]), value: values[node] || tx('not set') })}
             aria-pressed={active === node}
             onClick={() => onSelect(node)}
             onKeyDown={(event) => {
@@ -124,9 +128,9 @@ function LoopDiagram({
                   filled[node] || isSwappedRoutine ? 'text-[var(--color-surface)]' : 'text-[var(--color-muted)]',
                 )}
               >
-                <span className='text-[0.6rem] font-bold uppercase tracking-[0.14em]'>{nodeTitles[node]}</span>
+                <span className='text-[0.6rem] font-bold uppercase tracking-[0.14em]'>{tx(nodeTitles[node])}</span>
                 {isSwappedRoutine && oldRoutine ? <span className='line-clamp-1 text-[0.6rem] line-through opacity-80'>{oldRoutine}</span> : null}
-                <span className='line-clamp-3 text-[0.7rem] font-semibold'>{values[node] || 'Tap to set'}</span>
+                <span className='line-clamp-3 text-[0.7rem] font-semibold'>{values[node] || tx('Tap to set')}</span>
               </div>
             </foreignObject>
           </g>
@@ -137,6 +141,7 @@ function LoopDiagram({
 }
 
 export function HabitLoopTool() {
+  const { tx } = useLocale();
   const [active, setActive] = useState<LoopNode>('routine');
   const [habit, setHabit] = useState('');
   const [cues, setCues] = useState<string[]>([]);
@@ -148,49 +153,49 @@ export function HabitLoopTool() {
   const filled = loopProgress({ cues, habit, rewards });
   const suggestions = suggestRoutines(rewards);
   const cueText = cueDetail.trim() || cues[0] || '';
-  const plan = customPlan ?? buildPlan(cueText, newRoutine);
+  const plan = customPlan ?? buildPlan(tx(cueText), tx(newRoutine), tx);
   const loopDone = filled.cue && filled.routine && filled.reward;
 
   const values: Record<LoopNode, string> = {
-    cue: cueDetail.trim() || cues.join(', '),
-    routine: newRoutine.trim() || habit.trim(),
-    reward: rewards.join(', '),
+    cue: cueDetail.trim() || cues.map((item) => tx(item)).join(', '),
+    routine: tx(newRoutine.trim()) || habit.trim(),
+    reward: rewards.map((item) => tx(item)).join(', '),
   };
 
   return (
     <div className='space-y-4'>
-      <ToolStep number={1} title='Map the loop' hint='Tap each circle to fill it in. Start with the habit itself.'>
+      <ToolStep number={1} title={tx('Map the loop')} hint={tx('Tap each circle to fill it in. Start with the habit itself.')}>
         <div className='grid items-start gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]'>
           <LoopDiagram active={active} filled={filled} values={values} swapped={Boolean(newRoutine.trim())} oldRoutine={habit.trim()} onSelect={setActive} />
 
           <div className='space-y-3 rounded-[1.2rem] bg-[var(--color-surface-soft)] p-4'>
             {active === 'routine' ? (
               <>
-                <p className='text-sm font-semibold text-[var(--color-text-strong)]'>The routine: what do you actually do?</p>
-                <input value={habit} onChange={(event) => setHabit(event.target.value)} placeholder='Scroll my phone in bed' maxLength={80} aria-label='The habit' className={inputClass} />
-                <p className='text-sm text-[var(--color-muted)]'>Next, tap the cue at the top: what sets it off?</p>
+                <p className='text-sm font-semibold text-[var(--color-text-strong)]'><Tx>The routine: what do you actually do?</Tx></p>
+                <input value={habit} onChange={(event) => setHabit(event.target.value)} placeholder={tx('Scroll my phone in bed')} maxLength={80} aria-label={tx('The habit')} className={inputClass} />
+                <p className='text-sm text-[var(--color-muted)]'><Tx>Next, tap the cue at the top: what sets it off?</Tx></p>
               </>
             ) : null}
             {active === 'cue' ? (
               <>
-                <p className='text-sm font-semibold text-[var(--color-text-strong)]'>The cue: what usually sets it off?</p>
+                <p className='text-sm font-semibold text-[var(--color-text-strong)]'><Tx>The cue: what usually sets it off?</Tx></p>
                 <div className='flex flex-wrap gap-2'>
                   {cueOptions.map((option) => (
                     <Chip key={option} label={option} active={cues.includes(option)} onClick={() => setCues((prev) => toggle(prev, option))} />
                   ))}
                 </div>
-                <input value={cueDetail} onChange={(event) => setCueDetail(event.target.value)} placeholder='Exactly when and where: I get into bed' maxLength={80} aria-label='The cue, precisely' className={inputClass} />
+                <input value={cueDetail} onChange={(event) => setCueDetail(event.target.value)} placeholder={tx('Exactly when and where: I get into bed')} maxLength={80} aria-label={tx('The cue, precisely')} className={inputClass} />
               </>
             ) : null}
             {active === 'reward' ? (
               <>
-                <p className='text-sm font-semibold text-[var(--color-text-strong)]'>The reward: what does it give you?</p>
+                <p className='text-sm font-semibold text-[var(--color-text-strong)]'><Tx>The reward: what does it give you?</Tx></p>
                 <div className='flex flex-wrap gap-2'>
                   {rewardOptions.map((option) => (
                     <Chip key={option} label={option} active={rewards.includes(option)} onClick={() => setRewards((prev) => toggle(prev, option))} />
                   ))}
                 </div>
-                <p className='text-sm text-[var(--color-muted)]'>The reward is real. The new routine has to give you something similar, or the old one wins.</p>
+                <p className='text-sm text-[var(--color-muted)]'><Tx>The reward is real. The new routine has to give you something similar, or the old one wins.</Tx></p>
               </>
             ) : null}
             <div className='flex gap-2 pt-1'>
@@ -200,7 +205,7 @@ export function HabitLoopTool() {
                   type='button'
                   onClick={() => setActive(node)}
                   className={cn('h-2 flex-1 rounded-full transition', filled[node] ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-border)]', active === node && 'ring-2 ring-[var(--color-primary)]/40')}
-                  aria-label={`Go to ${nodeTitles[node]}`}
+                  aria-label={tx('Go to {node}', { node: tx(nodeTitles[node]) })}
                 />
               ))}
             </div>
@@ -210,8 +215,8 @@ export function HabitLoopTool() {
 
       <ToolStep
         number={2}
-        title='Swap the routine'
-        hint={rewards.length ? 'Keep the cue and the reward; change only the middle. These give a similar reward.' : 'Pick the reward first, and ideas that give the same thing will appear here.'}
+        title={tx('Swap the routine')}
+        hint={rewards.length ? tx('Keep the cue and the reward; change only the middle. These give a similar reward.') : tx('Pick the reward first, and ideas that give the same thing will appear here.')}
       >
         {suggestions.length ? (
           <div className='grid gap-2 sm:grid-cols-2'>
@@ -230,7 +235,7 @@ export function HabitLoopTool() {
                 )}
               >
                 <Repeat size={14} className='flex-none text-[var(--color-accent)]' />
-                {idea}
+                {tx(idea)}
               </button>
             ))}
           </div>
@@ -241,23 +246,23 @@ export function HabitLoopTool() {
             setNewRoutine(event.target.value);
             setCustomPlan(null);
           }}
-          placeholder='Or your own replacement'
+          placeholder={tx('Or your own replacement')}
           maxLength={100}
-          aria-label='Your own replacement routine'
+          aria-label={tx('Your own replacement routine')}
           className={inputClass}
         />
       </ToolStep>
 
-      <ToolStep number={3} title='Make it a plan' hint='"When [cue], I will [new routine]." Plans written this way are far more likely to happen.'>
+      <ToolStep number={3} title={tx('Make it a plan')} hint={tx('"When [cue], I will [new routine]." Plans written this way are far more likely to happen.')}>
         {loopDone && newRoutine.trim() ? (
-          <input value={plan} onChange={(event) => setCustomPlan(event.target.value)} aria-label='Your plan' className={cn(inputClass, 'h-auto py-3 font-heading text-lg')} />
+          <input value={plan} onChange={(event) => setCustomPlan(event.target.value)} aria-label={tx('Your plan')} className={cn(inputClass, 'h-auto py-3 font-heading text-lg')} />
         ) : (
-          <p className='text-sm text-[var(--color-muted)]'>Fill in the cue, routine and reward, then pick a replacement, and the plan writes itself.</p>
+          <p className='text-sm text-[var(--color-muted)]'><Tx>Fill in the cue, routine and reward, then pick a replacement, and the plan writes itself.</Tx></p>
         )}
         <SaveToThoughtsButton
           toolId='habit-loop-analyzer'
-          title={habit.trim() ? `Reworking a habit: ${habit.trim()}` : 'Reworking a habit'}
-          content={describeHabitLoop({ habit, cues, cueDetail, rewards, newRoutine, plan })}
+          title={habit.trim() ? tx('Reworking a habit: {habit}', { habit: habit.trim() }) : tx('Reworking a habit')}
+          content={describeHabitLoop({ habit, cues, cueDetail, rewards, newRoutine, plan }, tx)}
           tags={['habits']}
           disabled={!habit.trim()}
         />

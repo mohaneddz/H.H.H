@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/utils/cn';
 import type { DomainResult } from '@/types/result';
 import type { ScoreDirection } from '@/types/test';
+import { useLocale } from '@/i18n/useLocale';
+import { Tx } from '@/i18n/translated';
 
 function domainPercent(domain: DomainResult) {
   if (typeof domain.percent === 'number') return domain.percent;
@@ -20,6 +22,7 @@ function levelLabel(percent: number) {
 }
 
 function DomainBar({ domain, direction, compact = false }: { domain: DomainResult; direction: ScoreDirection; compact?: boolean }) {
+  const { tx } = useLocale();
   const percent = domainPercent(domain);
   const barColor =
     direction === 'neutral'
@@ -33,9 +36,9 @@ function DomainBar({ domain, direction, compact = false }: { domain: DomainResul
   return (
     <div className='space-y-1.5'>
       <div className='flex items-baseline justify-between gap-3'>
-        <p className={cn('text-[var(--color-text-strong)]', compact ? 'text-sm' : 'text-sm font-semibold')}>{domain.label}</p>
+        <p className={cn('text-[var(--color-text-strong)]', compact ? 'text-sm' : 'text-sm font-semibold')}>{tx(domain.label)}</p>
         <div className='flex shrink-0 items-center gap-2'>
-          {domain.band ? <Badge>{domain.band.label}</Badge> : direction === 'neutral' ? <span className='text-xs text-[var(--color-muted)]'>{levelLabel(percent)}</span> : null}
+          {domain.band ? <Badge>{tx(domain.band.label)}</Badge> : direction === 'neutral' ? <span className='text-xs text-[var(--color-muted)]'>{tx(levelLabel(percent))}</span> : null}
           <span className='w-16 text-end text-xs tabular-nums text-[var(--color-muted)]'>
             {domain.score} / {domain.maxScore}
           </span>
@@ -52,6 +55,7 @@ function DomainBar({ domain, direction, compact = false }: { domain: DomainResul
 }
 
 export function DomainBreakdownCard({ domains, direction = 'worse' }: { domains: DomainResult[]; direction?: ScoreDirection }) {
+  const { tx } = useLocale();
   const topLevel = domains.filter((domain) => !domain.parentId);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -59,10 +63,10 @@ export function DomainBreakdownCard({ domains, direction = 'worse' }: { domains:
     <Card className='space-y-4 border-[var(--color-panel-border)] bg-[var(--color-panel)]'>
       <div className='flex flex-wrap items-baseline justify-between gap-2'>
         <p className='text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'>
-          {direction === 'neutral' ? 'Trait profile' : 'Subscale breakdown'}
+          {direction === 'neutral' ? tx('Trait profile') : tx('Subscale breakdown')}
         </p>
         {direction === 'neutral' ? (
-          <p className='text-xs text-[var(--color-muted)]'>Bars show your position within each scale&apos;s own range, not a comparison with others.</p>
+          <p className='text-xs text-[var(--color-muted)]'><Tx>{tx("Bars show your position within each scale's own range, not a comparison with others.")}</Tx></p>
         ) : null}
       </div>
 
@@ -82,7 +86,7 @@ export function DomainBreakdownCard({ domains, direction = 'worse' }: { domains:
                     onClick={() => setOpenId(isOpen ? null : domain.id)}
                     className='inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-primary)]'
                   >
-                    {isOpen ? 'Hide' : 'Show'} {facets.length} facets
+                    {tx(isOpen ? 'Hide {count} facets' : 'Show {count} facets', { count: facets.length })}
                     <ChevronDown size={14} className={cn('transition-transform', isOpen && 'rotate-180')} />
                   </button>
                   {isOpen ? (

@@ -2,6 +2,7 @@
 
 import { cn } from '@/utils/cn';
 import type { AIInterpretationMode } from '@/types/result';
+import { useLocale } from '@/i18n/useLocale';
 
 export function ModeSelector({
   modes,
@@ -12,6 +13,7 @@ export function ModeSelector({
   active: AIInterpretationMode;
   onChange: (mode: AIInterpretationMode) => void;
 }) {
+  const { tx } = useLocale();
   return (
     <div className='grid gap-3 md:grid-cols-2 lg:grid-cols-3'>
       {modes.map((mode) => (
@@ -27,8 +29,8 @@ export function ModeSelector({
               : 'border-[var(--color-border)] bg-[var(--color-surface)]',
           )}
         >
-          <p className='font-semibold text-[var(--color-text)]'>{mode.title}</p>
-          <p className='mt-2 text-sm text-[var(--color-muted)]'>{mode.description}</p>
+          <p className='font-semibold text-[var(--color-text)]'>{tx(mode.title)}</p>
+          <p className='mt-2 text-sm text-[var(--color-muted)]'>{tx(mode.description)}</p>
         </button>
       ))}
     </div>

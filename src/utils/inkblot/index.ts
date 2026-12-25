@@ -1,3 +1,5 @@
+import { english, type Translate } from '@/i18n/translate';
+
 import type { InkblotPlate } from '@/data/inkblotPlates';
 import { formatDuration } from '@/utils/timing';
 
@@ -78,22 +80,22 @@ export function summariseInkblots(records: InkblotCardRecord[], plates: InkblotP
   };
 }
 
-export function describeInkblotSession(records: InkblotCardRecord[], plates: InkblotPlate[]): string {
+export function describeInkblotSession(records: InkblotCardRecord[], plates: InkblotPlate[], tx: Translate = english): string {
   const summary = summariseInkblots(records, plates);
   const roman = (plate: number) => plates.find((item) => item.number === plate)?.roman ?? String(plate);
 
   const lines = records.map((record) => {
-    const head = `Card ${roman(record.plate)}`;
-    if (!record.responses.length) return `${head}: nothing came to mind`;
+    const head = tx('Card {card}', { card: roman(record.plate) });
+    if (!record.responses.length) return tx('{head}: nothing came to mind', { head });
     const seen = record.responses
-      .map((response) => `${response.text}${response.point ? '' : ' (whole)'}${response.rotation ? ` ${orientationMarks[response.rotation]}` : ''}`)
+      .map((response) => `${response.text}${response.point ? '' : ` (${tx('whole')})`}${response.rotation ? ` ${orientationMarks[response.rotation]}` : ''}`)
       .join('; ');
     return `${head} (${formatDuration(record.reactionMs ?? 0)}): ${seen}`;
   });
 
-  lines.push('', `${summary.responses} responses in ${formatDuration(summary.totalMs)}`);
+  lines.push('', tx('{count} responses in {time}', { count: summary.responses, time: formatDuration(summary.totalMs) }));
   if (summary.averageReactionMs !== null) {
-    lines.push(`Average time to first response: ${formatDuration(summary.averageReactionMs)}`);
+    lines.push(tx('Average time to first response: {time}', { time: formatDuration(summary.averageReactionMs) }));
   }
   return lines.join('\n');
 }

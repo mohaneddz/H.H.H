@@ -1,9 +1,12 @@
+'use client';
+
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { routes } from '@/config/routes';
 import { reflectionToolsData } from '@/data/reflectionTools';
 import { testsData } from '@/data/tests';
 import type { CollectionGuide, CollectionStep } from '@/data/collections';
+import { useLocale } from '@/i18n/useLocale';
 
 function resolveStep(step: CollectionStep) {
   if (step.kind === 'test') {
@@ -15,13 +18,14 @@ function resolveStep(step: CollectionStep) {
 }
 
 export function CollectionCard({ collection }: { collection: CollectionGuide }) {
+  const { tx } = useLocale();
   const steps = collection.steps.map(resolveStep).filter((step) => step !== undefined);
 
   return (
     <Card className='space-y-4'>
       <div className='space-y-2'>
-        <h3 className='font-heading text-3xl text-[var(--color-text-strong)]'>{collection.title}</h3>
-        <p className='text-sm text-[var(--color-muted)]'>{collection.intro}</p>
+        <h3 className='font-heading text-3xl text-[var(--color-text-strong)]'>{tx(collection.title)}</h3>
+        <p className='text-sm text-[var(--color-muted)]'>{tx(collection.intro)}</p>
       </div>
       <ol className='space-y-2'>
         {steps.map((step, index) => (
@@ -33,8 +37,8 @@ export function CollectionCard({ collection }: { collection: CollectionGuide }) 
               <span className='grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--color-surface-soft)] text-xs font-semibold text-[var(--color-primary)]'>
                 {index + 1}
               </span>
-              <span className='flex-1 font-medium text-[var(--color-text)]'>{step.title}</span>
-              <span className='text-xs uppercase tracking-wide text-[var(--color-muted)]'>{step.kind}</span>
+              <span className='flex-1 font-medium text-[var(--color-text)]'>{tx(step.title)}</span>
+              <span className='text-xs uppercase tracking-wide text-[var(--color-muted)]'>{tx(step.kind)}</span>
             </Link>
           </li>
         ))}

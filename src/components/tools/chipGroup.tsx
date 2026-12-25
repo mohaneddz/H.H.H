@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/utils/cn';
+import { useLocale } from '@/i18n/useLocale';
 
 export function ChipGroup({
   options,
@@ -15,6 +16,7 @@ export function ChipGroup({
   label: string;
   multiple?: boolean;
 }) {
+  const { tx } = useLocale();
   return (
     <div role={multiple ? 'group' : 'radiogroup'} aria-label={label} className='flex flex-wrap gap-2'>
       {options.map((option) => {
@@ -33,7 +35,7 @@ export function ChipGroup({
                 : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-primary)]/50',
             )}
           >
-            {option}
+            {tx(option)}
           </button>
         );
       })}

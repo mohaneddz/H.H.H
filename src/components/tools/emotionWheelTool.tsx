@@ -7,6 +7,8 @@ import { Card } from '@/components/ui/card';
 import { ChipGroup } from '@/components/tools/chipGroup';
 import { SaveToThoughtsButton } from '@/components/tools/saveToThoughtsButton';
 import { emotionFamilies } from '@/data/reflectionTools';
+import { Tx } from '@/i18n/translated';
+import { useLocale } from '@/i18n/useLocale';
 
 const size = 360;
 const center = size / 2;
@@ -37,9 +39,10 @@ function radialLabelTransform(radius: number, angle: number) {
   return `translate(${x},${y}) rotate(${Math.round(angle - 90 + (flip ? 180 : 0))})`;
 }
 
-const intensityWords = ['', 'faint', 'faint', 'mild', 'mild', 'moderate', 'moderate', 'strong', 'strong', 'intense', 'overwhelming'];
+export const intensityWords = ['', 'faint', 'faint', 'mild', 'mild', 'moderate', 'moderate', 'strong', 'strong', 'intense', 'overwhelming'];
 
 export function EmotionWheelTool() {
+  const { tx } = useLocale();
   const [familyId, setFamilyId] = useState<string | null>(null);
   const [feeling, setFeeling] = useState<string | null>(null);
   const [nuances, setNuances] = useState<string[]>([]);
@@ -64,12 +67,12 @@ export function EmotionWheelTool() {
     setNote('');
   };
 
-  const named = nuances.length ? nuances.join(', ') : feeling ?? family?.label ?? '';
-  const path = [family?.label, nuances.length ? feeling : null].filter(Boolean).join(' → ');
+  const named = nuances.length ? nuances.map((item) => tx(item)).join(', ') : tx(feeling ?? family?.label ?? '');
+  const path = [family?.label, nuances.length ? feeling : null].filter((item): item is string => Boolean(item)).map((item) => tx(item)).join(' → ');
   const summary = [
-    `Feeling: ${named}${path ? ` (${path})` : ''}`,
-    `Intensity: ${intensity}/10 — ${intensityWords[intensity]}`,
-    note.trim() ? `Note: ${note.trim()}` : '',
+    tx('Feeling: {name}', { name: `${named}${path ? ` (${path})` : ''}` }),
+    `${tx('Intensity: {count}/10', { count: intensity })} — ${tx(intensityWords[intensity])}`,
+    note.trim() ? `${tx('Note')}: ${note.trim()}` : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -77,8 +80,8 @@ export function EmotionWheelTool() {
   return (
     <div className='grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'>
       <Card className='flex flex-col items-center gap-3 p-4'>
-        <p className='self-start text-sm text-[var(--color-muted)]'>Start in the middle with the broad family, then pick the closest feeling on the outer ring.</p>
-        <svg viewBox={`0 0 ${size} ${size}`} className='w-full max-w-[26rem]' role='group' aria-label='Emotion wheel'>
+        <p className='self-start text-sm text-[var(--color-muted)]'><Tx>Start in the middle with the broad family, then pick the closest feeling on the outer ring.</Tx></p>
+        <svg viewBox={`0 0 ${size} ${size}`} className='w-full max-w-[26rem]' role='group' aria-label={tx('Emotion wheel')}>
           {emotionFamilies.map((item, familyIndex) => {
             const start = familyIndex * familySpan;
             const end = start + familySpan;
@@ -96,7 +99,7 @@ export function EmotionWheelTool() {
                   className='cursor-pointer'
                   role='button'
                   tabIndex={0}
-                  aria-label={item.label}
+                  aria-label={tx(item.label)}
                   aria-pressed={active}
                   onClick={() => {
                     setFamilyId(item.id);
@@ -112,7 +115,7 @@ export function EmotionWheelTool() {
                   }}
                 />
                 <text transform={radialLabelTransform((innerRadius + middleRadius) / 2, start + familySpan / 2)} textAnchor='middle' dominantBaseline='middle' fontSize='13' fontWeight='600' fill='#fff' pointerEvents='none'>
-                  {item.label}
+                  {tx(item.label)}
                 </text>
 
                 {item.feelings.map((entry, feelingIndex) => {
@@ -130,7 +133,7 @@ export function EmotionWheelTool() {
                         className='cursor-pointer transition-all'
                         role='button'
                         tabIndex={0}
-                        aria-label={`${entry.label} (${item.label})`}
+                        aria-label={`${tx(entry.label)} (${tx(item.label)})`}
                         aria-pressed={selected}
                         onClick={() => pickFeeling(item.id, entry.label)}
                         onKeyDown={(event) => {
@@ -141,7 +144,7 @@ export function EmotionWheelTool() {
                         }}
                       />
                       <text transform={radialLabelTransform((middleRadius + outerRadius) / 2 + 2, fStart + feelingSpan / 2)} textAnchor='middle' dominantBaseline='middle' fontSize='10.5' fill='var(--color-text-strong)' pointerEvents='none'>
-                        {entry.label}
+                        {tx(entry.label)}
                       </text>
                     </g>
                   );
@@ -151,7 +154,7 @@ export function EmotionWheelTool() {
           })}
           <circle cx={center} cy={center} r={innerRadius - 4} fill='var(--color-surface)' />
           <text x={center} y={center} textAnchor='middle' dominantBaseline='middle' fontSize='12' fill='var(--color-muted)'>
-            {feeling ?? family?.label ?? 'Pick one'}
+            {tx(feeling ?? family?.label ?? 'Pick one')}
           </text>
         </svg>
       </Card>
@@ -159,27 +162,27 @@ export function EmotionWheelTool() {
       <Card className='space-y-5 p-5'>
         {!family ? (
           <div className='space-y-2'>
-            <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'>What is here right now?</h2>
+            <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'><Tx>What is here right now?</Tx></h2>
             <p className='text-sm text-[var(--color-muted)]'>
-              Naming a feeling precisely tends to take some of its edge off. There is no wrong answer, and you can pick a different one any time.
+              <Tx>Naming a feeling precisely tends to take some of its edge off. There is no wrong answer, and you can pick a different one any time.</Tx>
             </p>
           </div>
         ) : (
           <>
             <div className='space-y-1'>
-              <p className='text-xs font-semibold uppercase tracking-[0.16em]' style={{ color: family.color }}>{family.label}</p>
-              <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'>{feeling ?? 'Which feeling is closest?'}</h2>
+              <p className='text-xs font-semibold uppercase tracking-[0.16em]' style={{ color: family.color }}>{tx(family.label)}</p>
+              <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'>{tx(feeling ?? 'Which feeling is closest?')}</h2>
             </div>
 
             {!feeling ? (
-              <ChipGroup label='Feelings' multiple={false} options={family.feelings.map((item) => item.label)} selected={[]} onToggle={(option) => pickFeeling(family.id, option)} />
+              <ChipGroup label={tx('Feelings')} multiple={false} options={family.feelings.map((item) => item.label)} selected={[]} onToggle={(option) => pickFeeling(family.id, option)} />
             ) : null}
 
             {feelingEntry ? (
               <div className='space-y-2'>
-                <p className='text-sm font-semibold text-[var(--color-text)]'>Can you get more specific?</p>
+                <p className='text-sm font-semibold text-[var(--color-text)]'><Tx>Can you get more specific?</Tx></p>
                 <ChipGroup
-                  label='Nuances'
+                  label={tx('Nuances')}
                   options={feelingEntry.nuances}
                   selected={nuances}
                   onToggle={(option) => setNuances((prev) => (prev.includes(option) ? prev.filter((item) => item !== option) : [...prev, option]))}
@@ -191,25 +194,25 @@ export function EmotionWheelTool() {
               <>
                 <div className='space-y-2'>
                   <label htmlFor='emotion-intensity' className='text-sm font-semibold text-[var(--color-text)]'>
-                    How strong is it? <span className='font-normal text-[var(--color-muted)]'>{intensity}/10 · {intensityWords[intensity]}</span>
+                    <Tx>How strong is it?</Tx>{' '}<span className='font-normal text-[var(--color-muted)]'>{intensity}/10 · {tx(intensityWords[intensity])}</span>
                   </label>
                   <input id='emotion-intensity' type='range' min={1} max={10} value={intensity} onChange={(event) => setIntensity(Number(event.target.value))} className='w-full accent-[var(--color-primary)]' />
                 </div>
                 <div className='space-y-2'>
-                  <label htmlFor='emotion-note' className='text-sm font-semibold text-[var(--color-text)]'>Anything you want to remember about it?</label>
+                  <label htmlFor='emotion-note' className='text-sm font-semibold text-[var(--color-text)]'><Tx>Anything you want to remember about it?</Tx></label>
                   <textarea
                     id='emotion-note'
                     value={note}
                     onChange={(event) => setNote(event.target.value)}
-                    placeholder='Optional'
+                    placeholder={tx('Optional')}
                     className='min-h-24 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-sm outline-none focus:border-[var(--color-primary)]'
                   />
                 </div>
                 <div className='flex flex-wrap items-center justify-between gap-3'>
-                  <SaveToThoughtsButton toolId='emotion-wheel' title={`Feeling ${named.toLowerCase()}`} content={summary} tags={['emotion wheel', family.label.toLowerCase()]} />
+                  <SaveToThoughtsButton toolId='emotion-wheel' title={tx('Feeling {name}', { name: named.toLowerCase() })} content={summary} tags={['emotion wheel', family.label.toLowerCase()]} />
                   <Button variant='ghost' onClick={reset}>
                     <RotateCcw size={14} />
-                    Start over
+                    <Tx>Start over</Tx>
                   </Button>
                 </div>
               </>

@@ -31,6 +31,7 @@ const en = {
   'footer.collections': 'Collections',
   'footer.reflectionTools': 'Reflection tools',
   'footer.about': 'About',
+  'footer.safetyPlan': 'Safety plan',
   'footer.privacy': 'Privacy',
   'footer.notDiagnosis': 'Built for reflection, not diagnosis.',
   'footer.privateByDefault': 'Private by default. Useful when used honestly.',
@@ -64,7 +65,7 @@ const en = {
   'home.stepThreeTitle': 'Explore with AI',
   'home.stepThreeBody': 'Choose gentle or practical interpretation modes based on your needs.',
 
-  'notice.englishContent': 'Questionnaires and articles are in English for now. Clinical questionnaires need validated official translations before they can be offered in other languages.',
+  'notice.englishContent': 'Published questionnaires (PHQ, GAD and similar) stay in English: they need validated official translations.',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -96,6 +97,7 @@ const fr: Messages = {
   'footer.collections': 'Parcours',
   'footer.reflectionTools': 'Outils de réflexion',
   'footer.about': 'À propos',
+  'footer.safetyPlan': 'Plan de sécurité',
   'footer.privacy': 'Confidentialité',
   'footer.notDiagnosis': 'Conçu pour la réflexion, pas pour le diagnostic.',
   'footer.privateByDefault': 'Privé par défaut. Utile quand on y répond honnêtement.',
@@ -129,7 +131,7 @@ const fr: Messages = {
   'home.stepThreeTitle': 'Explorez avec l’IA',
   'home.stepThreeBody': 'Choisissez une interprétation douce ou pratique selon vos besoins.',
 
-  'notice.englishContent': 'Les questionnaires et les articles sont en anglais pour l’instant. Les questionnaires cliniques nécessitent des traductions officielles validées avant d’être proposés dans d’autres langues.',
+  'notice.englishContent': 'Les questionnaires publiés (PHQ, GAD, etc.) restent en anglais : ils nécessitent des traductions officielles validées.',
 };
 
 const ar: Messages = {
@@ -158,6 +160,7 @@ const ar: Messages = {
   'footer.collections': 'المسارات',
   'footer.reflectionTools': 'أدوات التأمّل',
   'footer.about': 'عن التطبيق',
+  'footer.safetyPlan': 'خطة الأمان',
   'footer.privacy': 'الخصوصية',
   'footer.notDiagnosis': 'صُمّم للتأمّل، لا للتشخيص.',
   'footer.privateByDefault': 'خاص افتراضيًا. مفيد حين تُجيب بصدق.',
@@ -191,7 +194,7 @@ const ar: Messages = {
   'home.stepThreeTitle': 'استكشف مع الذكاء الاصطناعي',
   'home.stepThreeBody': 'اختر تفسيرًا لطيفًا أو عمليًا بحسب حاجتك.',
 
-  'notice.englishContent': 'الاختبارات والمقالات متاحة بالإنجليزية حاليًا. تحتاج الاستبيانات السريرية إلى ترجمات رسمية معتمدة قبل تقديمها بلغات أخرى.',
+  'notice.englishContent': 'تبقى الاستبيانات المنشورة (PHQ وGAD وغيرها) بالإنجليزية لأنها تحتاج إلى ترجمات رسمية معتمدة.',
 };
 
 export const messages: Record<Locale, Messages> = { en, fr, ar };

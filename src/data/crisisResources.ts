@@ -21,6 +21,9 @@ const findAHelpline: CrisisResource = {
 /**
  * Helpline numbers for CA, GB, IE and FR were checked on each service's own site on 2026-11-03;
  * the US entries predate that check, and 112 is the EU-wide emergency number.
+ * DZ, MA and TN come from the UK government's travel advice (gov.uk/foreign-travel-advice/<country>/getting-help),
+ * read on 2026-12-25. The Algerian gendarmerie line (mdn.dz) and the Tunisian SAMU (santetunisie.rns.tn) were also
+ * confirmed on those official pages. No official suicide or mental health helpline was found for any of the three.
  * Countries without a confirmed list fall back to `other` rather than guessing.
  */
 export const crisisRegions: CrisisRegion[] = [
@@ -69,6 +72,41 @@ export const crisisRegions: CrisisRegion[] = [
     resources: [
       { label: 'Urgence immédiate', detail: 'Appelez le 112.', href: 'tel:112' },
       { label: '3114 — Numéro national de prévention du suicide', detail: 'Gratuit, 24h/24 et 7j/7, partout en France.', href: 'tel:3114' },
+    ],
+  },
+  {
+    code: 'dz',
+    label: 'Algeria',
+    short: 'Call 1021 for an ambulance, or 14 for civil protection.',
+    resources: [
+      { label: 'Ambulance', detail: 'Call 1021.', href: 'tel:1021' },
+      { label: 'Civil protection', detail: 'Call 14.', href: 'tel:14' },
+      { label: 'Police', detail: 'Call 1548 or 17.', href: 'tel:1548' },
+      { label: 'Gendarmerie', detail: 'Call 1055, free, 24/7.', href: 'tel:1055' },
+      findAHelpline,
+    ],
+  },
+  {
+    code: 'ma',
+    label: 'Morocco',
+    short: 'Call 150 for an ambulance, or 190 for the police.',
+    resources: [
+      { label: 'Ambulance and fire', detail: 'Call 150.', href: 'tel:150' },
+      { label: 'Police', detail: 'Call 190.', href: 'tel:190' },
+      { label: 'Gendarmerie', detail: 'Call 177.', href: 'tel:177' },
+      findAHelpline,
+    ],
+  },
+  {
+    code: 'tn',
+    label: 'Tunisia',
+    short: 'Call 190 for an ambulance (SAMU), or 197 for the police.',
+    resources: [
+      { label: 'Ambulance (SAMU)', detail: 'Call 190.', href: 'tel:190' },
+      { label: 'Fire and road accidents', detail: 'Call 198.', href: 'tel:198' },
+      { label: 'Police', detail: 'Call 197.', href: 'tel:197' },
+      { label: 'National Guard', detail: 'Call 193 outside towns.', href: 'tel:193' },
+      findAHelpline,
     ],
   },
   {

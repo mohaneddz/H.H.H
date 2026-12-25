@@ -11,10 +11,14 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
+const themeStorageKey = 'happy-healthy-human-theme';
+const darkQuery = '(prefers-color-scheme: dark)';
+
 function getInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'light';
-  const saved = localStorage.getItem('happy-healthy-human-theme');
-  return saved === 'dark' ? 'dark' : 'light';
+  const saved = localStorage.getItem(themeStorageKey);
+  if (saved === 'dark' || saved === 'light') return saved;
+  return window.matchMedia(darkQuery).matches ? 'dark' : 'light';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -22,10 +26,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem('happy-healthy-human-theme', theme);
   }, [theme]);
 
+  // Follow the system setting until the visitor picks a theme themselves.
+  useEffect(() => {
+    const media = window.matchMedia(darkQuery);
+    const follow = () => {
+      if (!localStorage.getItem(themeStorageKey)) setThemeState(media.matches ? 'dark' : 'light');
+    };
+    media.addEventListener('change', follow);
+    return () => media.removeEventListener('change', follow);
+  }, []);
+
   const setTheme = (value: ThemeMode) => {
+    localStorage.setItem(themeStorageKey, value);
     setThemeState(value);
   };
 

@@ -135,7 +135,7 @@ Every tool on `/reflection-tools` is currently just a title card. Make each one 
   - ⬜ SCS-SF, UCLA-3 — no licence statement found on the official pages; ask the authors or skip
   - ⬜ Brief Resilience Scale — not checked yet
 - ✅ Region-aware crisis resources (D15) — US, Canada, UK, Ireland and France from each service's own site; Algeria, Morocco and Tunisia from UK government travel advice (gendarmerie 1055 and Tunisian SAMU 190 also confirmed officially). **To confirm by a person:** the other Maghreb numbers
-- ✅ Arabic and French across the interface, tools, original tests and articles, guarded by a coverage test. **To do by a person:** native review; validated translations of the published questionnaires
+- ✅ Arabic and French across the interface, tools, original tests and articles, guarded by a coverage test. **To do by a person:** native review; official translations for DASS, AUDIT, Rosenberg, PSS, PCL-5, C-SSRS, MDQ, IPIP and WHO-5 in Arabic (PHQ, GAD, SWLS and French WHO-5 are in)
 
 ### Phase 6 — Quality
 - ✅ Unit tests for the scoring engine. Every published instrument has a fixture with a known expected score and band, including mixed answers on each side of every cutoff for PHQ-8/2, GAD-7/2, AUDIT, AUDIT-C, WHO-5, PCL-5 (with cluster attribution) and SWLS

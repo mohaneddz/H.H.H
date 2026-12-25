@@ -147,3 +147,33 @@ input:is([type='radio'], [type='checkbox'], [type='range']):not(:disabled),
 .click:active {
   filter: brightness(0.9);
 }
+
+/* Printing keeps only the page content, on white. */
+@media print {
+  header,
+  footer,
+  nav,
+  dialog {
+    display: none !important;
+  }
+
+  :root,
+  :root[data-theme='dark'] {
+    --color-background: #fff;
+    --color-text: #1f2933;
+    --color-text-strong: #000;
+    --color-muted: #4b5563;
+    --color-surface: #fff;
+    --color-surface-soft: #f3f4f6;
+    --color-border: #d1d5db;
+    --color-panel: #fff;
+    --color-panel-border: #d1d5db;
+    --color-danger-bg: #fff;
+    --color-danger-text: #7f1d1d;
+    --shadow-card: none;
+  }
+
+  body {
+    background: #fff;
+  }
+}

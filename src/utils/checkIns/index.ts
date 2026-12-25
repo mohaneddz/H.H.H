@@ -38,7 +38,7 @@ export function checkInStreak(entries: CheckInEntry[], now = new Date()) {
   return streak;
 }
 
-export function entriesSince(entries: CheckInEntry[], days: number, now = new Date()) {
+export function entriesSince<T extends { createdAt: string }>(entries: T[], days: number, now = new Date()) {
   const cutoff = now.getTime() - days * 24 * 60 * 60 * 1000;
   return entries.filter((entry) => new Date(entry.createdAt).getTime() >= cutoff);
 }

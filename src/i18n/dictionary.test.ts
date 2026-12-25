@@ -13,6 +13,7 @@ import { thinkingTraps, zones } from '@/utils/reflection/overthinking';
 import { scoreTestForDefinition, toResultSummaryFromBreakdown } from '@/utils/scoring';
 import { safetyPlanSections } from '@/utils/storage/safetyPlan';
 import { buildTestCatalog } from '@/utils/tests/catalog';
+import { siteConfig } from '@/config/site';
 import { collectionsData } from '@/data/collections';
 import { learnData } from '@/data/learn';
 import { reflectionTestsData } from '@/data/reflectionTests';
@@ -132,6 +133,15 @@ describe('dictionary', () => {
     // Labels are sometimes embedded in lower case; match them back to their entry.
     const known = new Set(Object.keys(dictionaries).map((key) => key.toLowerCase()));
     expect(missing(said).filter((value) => !known.has(value.toLowerCase()))).toEqual([]);
+  });
+
+  it('has French and Arabic for every browser tab title', () => {
+    const files = readdirSync('src/app', { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('page.tsx'));
+    const titles = files.flatMap((file) =>
+      [...readFileSync(join('src/app', file), 'utf8').matchAll(/metadata: Metadata = \{\s*title: '([^']+)'/g)].map((match) => match[1]),
+    );
+    expect(titles.length).toBeGreaterThan(10);
+    expect(missing([...titles, siteConfig.title])).toEqual([]);
   });
 
   it('keeps the same placeholders in every language', () => {

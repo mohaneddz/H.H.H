@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 import { locales, messages, rtlLocales, type Locale, type MessageKey } from '@/i18n/messages';
+import { translate, type TranslateValues } from '@/i18n/translate';
 
 export const LOCALE_STORAGE_KEY = 'happy-healthy-human.locale';
 const LOCALE_EVENT = 'happy-healthy-human:locale';
@@ -41,5 +42,7 @@ export function useLocale() {
 
   const t = useCallback((key: MessageKey) => messages[locale][key], [locale]);
 
-  return { locale, setLocale, t };
+  const tx = useCallback((text: string, values?: TranslateValues) => translate(locale, text, values), [locale]);
+
+  return { locale, setLocale, t, tx };
 }

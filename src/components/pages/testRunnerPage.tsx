@@ -18,6 +18,7 @@ import { usePersonalData } from '@/hooks/usePersonalData';
 import { routes } from '@/config/routes';
 import { scoreTestForDefinition, toResultSummaryFromBreakdown } from '@/utils/scoring';
 import { createAnswerClock } from '@/utils/timing';
+import { localizeQuestions } from '@/utils/tests/localize';
 import { CrisisResourceList, CrisisShortLine } from '@/components/common/crisisResourceList';
 import type { TestDefinition, TestQuestion } from '@/types/test';
 import type { AnswerValue } from '@/types/common';
@@ -114,7 +115,7 @@ function QuestionInput({
         <TextQuestion
           value={typeof answer === 'string' ? answer : ''}
           multiline={question.type !== 'short-text'}
-          placeholder={tx(question.placeholder ?? 'Write your answer...')}
+          placeholder={question.placeholder ?? tx('Write your answer...')}
           onChange={onAnswer}
         />
       ) : null}
@@ -123,7 +124,10 @@ function QuestionInput({
 }
 
 export function TestRunnerPage({ test }: { test: TestDefinition }) {
-  const { tx } = useLocale();
+  const { tx, locale } = useLocale();
+  const wording = useMemo(() => localizeQuestions(test, locale, tx), [test, locale, tx]);
+  const shown = (question: TestQuestion) => wording.questions.find((item) => item.id === question.id) ?? question;
+  const contentProps = { lang: wording.language, dir: wording.language === 'ar' ? 'rtl' : 'ltr' } as const;
   const router = useRouter();
   const { drafts, isReady, saveDraft, clearDraft, saveResult } = usePersonalData();
   const draft = useMemo(() => drafts.find((item) => item.slug === test.slug), [drafts, test.slug]);
@@ -377,6 +381,9 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
                   <Tx>Guided</Tx>
                 </Button>
               </div>
+              {wording.instructions ? (
+                <p {...contentProps} className='text-sm font-semibold text-[var(--color-text)]'>{wording.instructions}</p>
+              ) : null}
               {savedMessage ? <p className='text-sm text-[var(--color-muted)]'>{tx(savedMessage)}</p> : null}
               {mode === 'guided' ? (
                 <div className='space-y-1.5'>
@@ -388,20 +395,22 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
               ) : null}
 
               {mode === 'guided' ? (
-                <QuestionCard title={tx(current.prompt)}>
+                <div {...contentProps}>
+                <QuestionCard title={shown(current).prompt}>
                   <QuestionInput
-                    question={current}
+                    question={shown(current)}
                     answer={answers[current.id]}
                     onAnswer={(value) => setAnswer(current.id, value)}
                     onToggleMulti={(value) => onToggleMulti(current.id, value, current)}
                   />
                 </QuestionCard>
+                </div>
               ) : (
-                <div className='space-y-4'>
+                <div className='space-y-4' {...contentProps}>
                   {visibleQuestions.map((question, questionIndex) => (
-                    <QuestionCard key={question.id} title={`${questionIndex + 1}. ${tx(question.prompt)}`}>
+                    <QuestionCard key={question.id} title={`${questionIndex + 1}. ${shown(question).prompt}`}>
                       <QuestionInput
-                        question={question}
+                        question={shown(question)}
                         answer={answers[question.id]}
                         onAnswer={(value) => setAnswer(question.id, value)}
                         onToggleMulti={(value) => onToggleMulti(question.id, value, question)}
@@ -447,6 +456,7 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
           <p className='text-center text-xs text-[var(--color-muted)]'>
             <Tx>Answers are saved as a draft on this device as you go, and never leave it.</Tx>
           </p>
+          {wording.credit ? <p {...contentProps} className='text-center text-xs text-[var(--color-muted)]'>{wording.credit}</p> : null}
         </div>
       </div>
     </TestBackgroundField>

@@ -20,11 +20,12 @@ import { useResult } from '@/hooks/useResults';
 import { usePersonalData } from '@/hooks/usePersonalData';
 import { cn } from '@/utils/cn';
 import { resultText } from '@/i18n/resultText';
+import { localizeQuestions } from '@/utils/tests/localize';
 import { useLocale } from '@/i18n/useLocale';
 import { Tx } from '@/i18n/translated';
 
 export function ResultPageClient({ resultId }: { resultId: string }) {
-  const { tx } = useLocale();
+  const { tx, locale } = useLocale();
   const { result, isReady } = useResult(resultId);
   const { results, saveThought } = usePersonalData();
   const [saved, setSaved] = useState(false);
@@ -94,7 +95,7 @@ export function ResultPageClient({ resultId }: { resultId: string }) {
 
       <ScoreHistoryCard attempts={attempts} currentId={result.id} />
 
-      {result.timing && test ? <AnswerTimingCard timing={result.timing} questions={test.questions} /> : null}
+      {result.timing && test ? <AnswerTimingCard timing={result.timing} questions={localizeQuestions(test, locale, tx).questions} /> : null}
 
       <section className='grid gap-4 md:grid-cols-3'>
         <InsightCard title={isTraitProfile ? tx('Most pronounced') : tx('What stands out')}>

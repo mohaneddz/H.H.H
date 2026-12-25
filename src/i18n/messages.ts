@@ -65,7 +65,7 @@ const en = {
   'home.stepThreeTitle': 'Explore with AI',
   'home.stepThreeBody': 'Choose gentle or practical interpretation modes based on your needs.',
 
-  'notice.englishContent': 'Published questionnaires (PHQ, GAD and similar) stay in English: they need validated official translations.',
+  'notice.englishContent': 'PHQ, GAD and SWLS use their official translations. Other published questionnaires, and WHO-5 in Arabic, stay in English until an official version can be used.',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -131,7 +131,7 @@ const fr: Messages = {
   'home.stepThreeTitle': 'Explorez avec l’IA',
   'home.stepThreeBody': 'Choisissez une interprétation douce ou pratique selon vos besoins.',
 
-  'notice.englishContent': 'Les questionnaires publiés (PHQ, GAD, etc.) restent en anglais : ils nécessitent des traductions officielles validées.',
+  'notice.englishContent': 'PHQ, GAD, SWLS et WHO-5 utilisent leurs traductions officielles. Les autres questionnaires publiés restent en anglais tant qu’aucune version officielle n’est utilisable.',
 };
 
 const ar: Messages = {
@@ -194,7 +194,7 @@ const ar: Messages = {
   'home.stepThreeTitle': 'استكشف مع الذكاء الاصطناعي',
   'home.stepThreeBody': 'اختر تفسيرًا لطيفًا أو عمليًا بحسب حاجتك.',
 
-  'notice.englishContent': 'تبقى الاستبيانات المنشورة (PHQ وGAD وغيرها) بالإنجليزية لأنها تحتاج إلى ترجمات رسمية معتمدة.',
+  'notice.englishContent': 'تعرض استبيانات PHQ وGAD وSWLS بترجماتها الرسمية. تبقى الاستبيانات المنشورة الأخرى، ومنها WHO-5 بالعربية، بالإنجليزية إلى أن تتوفر نسخة رسمية يمكن استخدامها.',
 };
 
 export const messages: Record<Locale, Messages> = { en, fr, ar };

@@ -9,10 +9,16 @@ import { HabitLoopTool } from '@/components/tools/habitLoopTool';
 import { InkblotTool } from '@/components/tools/inkblotTool';
 import { OverthinkingTool } from '@/components/tools/overthinkingTool';
 import { ValuesSorterTool } from '@/components/tools/valuesSorterTool';
+import { BreathingTool } from '@/components/tools/breathingTool';
+import { GoodThingsTool } from '@/components/tools/goodThingsTool';
+import { GroundingTool } from '@/components/tools/groundingTool';
 import type { ReflectionTool } from '@/data/reflectionTools';
 
 const tools: Record<string, () => React.JSX.Element> = {
   'emotion-wheel': EmotionWheelTool,
+  'breathing-pacer': BreathingTool,
+  grounding: GroundingTool,
+  'three-good-things': GoodThingsTool,
   'values-sorter': ValuesSorterTool,
   'decision-helper': DecisionHelperTool,
   'energy-drain-finder': EnergyDrainFinderTool,

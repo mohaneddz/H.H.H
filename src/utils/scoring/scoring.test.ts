@@ -121,6 +121,14 @@ describe('IPIP Big Five', () => {
     expect(breakdown.domains?.map((domain) => domain.score)).toEqual([30, 30, 30, 30, 30]);
   });
 
+  it('keys the 50-item form the way Goldberg published it', () => {
+    const test = getTest('ipip-big-five-50');
+    const reversedPerDomain = test.scoring.domains!.map(
+      (domain) => test.questions.filter((question) => domain.questionIds.includes(question.id) && question.reverseScored).length,
+    );
+    expect(reversedPerDomain).toEqual([5, 4, 4, 8, 3]);
+  });
+
   it('scores five separate domains on the 100-item form', () => {
     const { breakdown } = run('ipip-big-five-100', answerAll(getTest('ipip-big-five-100'), 'agree'));
     expect(breakdown.domains).toHaveLength(5);

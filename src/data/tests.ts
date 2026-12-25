@@ -99,33 +99,6 @@ function makeDassQuestions(prefix: string, prompts: string[]): TestQuestion[] {
   }));
 }
 
-function makePendingLicensedTest([name, category]: [string, TestCategory]): TestDefinition {
-  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-  let variantGroup: string | undefined;
-  if (name.startsWith('MMPI')) variantGroup = 'mmpi';
-  else if (name.startsWith('NEO-PI')) variantGroup = 'neo-pi';
-  else if (name.startsWith('BDI')) variantGroup = 'bdi';
-
-  return {
-    id: `pending-${slug}`,
-    slug,
-    title: name,
-    description: 'Commercial instrument — not available in this app.',
-    category,
-    estimatedMinutes: 0,
-    depth: 'quick',
-    tone: 'serious',
-    status: 'pending',
-    riskLevel: 'high',
-    tags: ['licensed', 'pending'],
-    sourceUrl: '',
-    licenseNote: 'Commercial instrument. Not administered here until it can be properly licensed.',
-    variantGroup,
-    scoring: { model: 'none', higherIs: 'neutral' },
-    questions: [],
-  };
-}
-
 const phqPrompts = [
   'Little interest or pleasure in doing things',
   'Feeling down, depressed, or hopeless',
@@ -295,60 +268,63 @@ const ipip120Prompts = [
   'Act without thinking.',
 ];
 
+/** Goldberg's 50-item marker set in its published order: the five factors rotate item by item. */
 const ipipBigFive50Prompts = `
 Am the life of the party.
-Feel comfortable around people.
-Start conversations.
-Talk to a lot of different people at parties.
-Don't mind being the center of attention.
-Make friends easily.
-Take charge.
-Know how to captivate people.
-Feel at ease with people.
-Am skilled in handling social situations.
-Am interested in people.
-Sympathize with others' feelings.
-Have a soft heart.
-Take time out for others.
-Feel others' emotions.
-Make people feel at ease.
-Inquire about others' well-being.
-Know how to comfort others.
-Love children.
-Am on good terms with nearly everyone.
+Feel little concern for others.
 Am always prepared.
-Pay attention to details.
-Get chores done right away.
-Like order.
-Follow a schedule.
-Am exacting in my work.
-Do things according to a plan.
-Continue until everything is perfect.
-Make plans and stick to them.
-Love order and regularity.
-Am relaxed most of the time.
-Seldom feel blue.
-Am not easily bothered by things.
-Rarely get irritated.
-Seldom get mad.
 Get stressed out easily.
-Worry about things.
-Am easily disturbed.
-Get upset easily.
-Change my mood a lot.
 Have a rich vocabulary.
+Don't talk a lot.
+Am interested in people.
+Leave my belongings around.
+Am relaxed most of the time.
+Have difficulty understanding abstract ideas.
+Feel comfortable around people.
+Insult people.
+Pay attention to details.
+Worry about things.
 Have a vivid imagination.
+Keep in the background.
+Sympathize with others' feelings.
+Make a mess of things.
+Seldom feel blue.
+Am not interested in abstract ideas.
+Start conversations.
+Am not interested in other people's problems.
+Get chores done right away.
+Am easily disturbed.
 Have excellent ideas.
+Have little to say.
+Have a soft heart.
+Often forget to put things back in their proper place.
+Get upset easily.
+Do not have a good imagination.
+Talk to a lot of different people at parties.
+Am not really interested in others.
+Like order.
+Change my mood a lot.
 Am quick to understand things.
+Don't like to draw attention to myself.
+Take time out for others.
+Shirk my duties.
+Have frequent mood swings.
 Use difficult words.
+Don't mind being the center of attention.
+Feel others' emotions.
+Follow a schedule.
+Get irritated easily.
 Spend time reflecting on things.
+Am quiet around strangers.
+Make people feel at ease.
+Am exacting in my work.
+Often feel blue.
 Am full of ideas.
-Carry the conversation to a higher level.
-Catch on to things quickly.
-Can handle a lot of information.
 `.trim().split('\n');
 
-const ipipBigFive50Reverse = new Set([36, 37, 38, 39, 40]);
+const ipipBigFive50Reverse = new Set([
+  2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 29, 30, 32, 34, 36, 38, 39, 44, 46, 49,
+]);
 
 const ipipBigFive100Prompts = `
 Am the life of the party.
@@ -463,7 +439,7 @@ const ipipBigFive100Reverse = new Set([
 
 const bigFiveLabels = ['Extraversion', 'Agreeableness', 'Conscientiousness', 'Emotional stability', 'Intellect / Imagination'];
 
-/** Both IPIP Big Five forms list their items domain by domain, `perDomain` items at a time. */
+/** The 100-item form lists its items domain by domain, `perDomain` items at a time. */
 function bigFiveDomains(prefix: string, perDomain: number): ScoringDomain[] {
   return bigFiveLabels.map((label, domainIndex) => ({
     id: label.toLowerCase().replace(/[^a-z]+/g, '_'),
@@ -471,6 +447,12 @@ function bigFiveDomains(prefix: string, perDomain: number): ScoringDomain[] {
     questionIds: Array.from({ length: perDomain }, (_, itemIndex) => `${prefix}-q${domainIndex * perDomain + itemIndex + 1}`),
   }));
 }
+
+const bigFiveRotatingDomains = (prefix: string): ScoringDomain[] =>
+  bigFiveDomains(prefix, 10).map((domain, domainIndex) => ({
+    ...domain,
+    questionIds: Array.from({ length: 10 }, (_, round) => `${prefix}-q${round * 5 + domainIndex + 1}`),
+  }));
 
 /** Reverse-keyed items in the IPIP-NEO-120 (Johnson, 2014), numbered as listed in `ipip120Prompts`. */
 const ipipNeo120Reverse = new Set([
@@ -687,35 +669,12 @@ const ipipPersonalityScales = [
   },
 ] as const;
 
-const notOkayDirectly: Array<[string, TestCategory]> = [
-  ['MMPI', 'Personality'],
-  ['MMPI-2', 'Personality'],
-  ['MMPI-2-RF', 'Personality'],
-  ['MMPI-3', 'Personality'],
-  ['MBTI official assessment', 'Personality'],
-  ['16PF official questionnaire', 'Personality'],
-  ['NEO-PI-R', 'Personality'],
-  ['NEO-PI-3', 'Personality'],
-  ['BDI / BDI-II Beck Depression Inventory', 'Emotions'],
-  ['BAI Beck Anxiety Inventory', 'Emotions'],
-  ['WAIS', 'Thinking style'],
-  ['WISC', 'Thinking style'],
-  ['Stanford-Binet official IQ tests', 'Thinking style'],
-  ['Rorschach official systems', 'Personality'],
-  ['TAT official materials', 'Personality'],
-  ['MCMI / Millon inventories', 'Personality'],
-  ['PAI Personality Assessment Inventory', 'Personality'],
-  ['SCL-90-R', 'Emotions'],
-  ['ISI Insomnia Severity Index', 'Stress & burnout'],
-  ['Epworth Sleepiness Scale', 'Stress & burnout'],
-];
-
 export const testsData: TestDefinition[] = [
   {
     id: 'ipip-big-five-50',
     slug: 'ipip-big-five-50',
     title: 'IPIP Big Five (50-item)',
-    description: 'Public-domain Big Five marker set (short form).',
+    description: 'Goldberg\'s public-domain Big Five markers, 10 items per trait.',
     category: 'Personality',
     estimatedMinutes: 10,
     depth: 'medium',
@@ -723,13 +682,13 @@ export const testsData: TestDefinition[] = [
     status: 'active',
     riskLevel: 'low',
     tags: ['open', 'ipip', 'big-five', 'variant-default'],
-    sourceUrl: 'https://ipip.ori.org/newBigFive5broadKey.htm',
+    sourceUrl: 'https://ipip.ori.org/New_IPIP-50-item-scale.htm',
     licenseNote: 'IPIP items and scales are public domain.',
     variantGroup: 'ipip-big-five',
     variantKey: '50',
-    scoring: { model: 'domain-sum', higherIs: 'neutral', domains: bigFiveDomains('ipip50', 10) },
+    scoring: { model: 'domain-sum', higherIs: 'neutral', domains: bigFiveRotatingDomains('bfm50') },
     questions: ipipBigFive50Prompts.map((prompt, index) => ({
-      id: `ipip50-q${index + 1}`,
+      id: `bfm50-q${index + 1}`,
       prompt,
       type: 'likert',
       choices: agree5,
@@ -788,25 +747,6 @@ export const testsData: TestDefinition[] = [
       reverseScored: ipipNeo120Reverse.has(index + 1),
       required: true,
     })),
-  },
-  {
-    id: 'ipip-neo-300',
-    slug: 'ipip-neo-300',
-    title: 'IPIP-NEO (300-item)',
-    description: 'Full 300-item IPIP-NEO. Not available yet — use the 120-item version.',
-    category: 'Personality',
-    estimatedMinutes: 45,
-    depth: 'deep',
-    tone: 'reflective',
-    status: 'pending',
-    riskLevel: 'low',
-    tags: ['open', 'ipip', 'neo', 'pending', 'variant-extended'],
-    sourceUrl: 'https://ipip.ori.org/newNEOKey.htm',
-    licenseNote: 'IPIP items and scales are public domain.',
-    variantGroup: 'ipip-neo',
-    variantKey: '300',
-    scoring: { model: 'none', higherIs: 'neutral' },
-    questions: [],
   },
   {
     id: 'ipip-personality-scales',
@@ -1458,5 +1398,4 @@ export const testsData: TestDefinition[] = [
     ].map((prompt, index) => ({ id: `swls-q${index + 1}`, prompt, type: 'likert', choices: swlsChoices, required: true })),
   },
   ...reflectionTestsData,
-  ...notOkayDirectly.map(makePendingLicensedTest),
 ];

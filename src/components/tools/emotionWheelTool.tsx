@@ -39,7 +39,7 @@ function radialLabelTransform(radius: number, angle: number) {
   return `translate(${x},${y}) rotate(${Math.round(angle - 90 + (flip ? 180 : 0))})`;
 }
 
-const intensityWords = ['', 'faint', 'faint', 'mild', 'mild', 'moderate', 'moderate', 'strong', 'strong', 'intense', 'overwhelming'];
+export const intensityWords = ['', 'faint', 'faint', 'mild', 'mild', 'moderate', 'moderate', 'strong', 'strong', 'intense', 'overwhelming'];
 
 export function EmotionWheelTool() {
   const { tx } = useLocale();

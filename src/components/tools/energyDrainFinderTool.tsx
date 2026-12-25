@@ -19,7 +19,7 @@ interface EnergyItem {
   effect: number;
 }
 
-const effectWords: Record<number, string> = { [-3]: 'drains a lot', [-2]: 'drains', [-1]: 'drains a little', 0: 'neutral', 1: 'charges a little', 2: 'charges', 3: 'charges a lot' };
+export const effectWords: Record<number, string> = { [-3]: 'drains a lot', [-2]: 'drains', [-1]: 'drains a little', 0: 'neutral', 1: 'charges a little', 2: 'charges', 3: 'charges a lot' };
 
 export function EnergyDrainFinderTool() {
   const { tx } = useLocale();

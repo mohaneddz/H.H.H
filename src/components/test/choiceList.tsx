@@ -37,7 +37,7 @@ export function ChoiceList({
   };
 
   return (
-    <div className='space-y-2' role={multiple ? 'group' : 'radiogroup'} aria-label={label}>
+    <div className='space-y-2' role={multiple ? 'group' : 'radiogroup'} aria-label={label ? tx(label) : undefined}>
       {options.map((option, index) => {
         const active = selected.includes(option.value);
         return (

@@ -29,9 +29,9 @@ export function DecisionHelperTool() {
     { id: 2, name: '' },
   ]);
   const [criteria, setCriteria] = useState<Criterion[]>([
-    { id: 1, name: tx('Fits my values'), weight: 5 },
-    { id: 2, name: tx('Energy it costs (higher = cheaper)'), weight: 3 },
-    { id: 3, name: tx('Long-term upside'), weight: 4 },
+    { id: 1, name: 'Fits my values', weight: 5 },
+    { id: 2, name: 'Energy it costs (higher = cheaper)', weight: 3 },
+    { id: 3, name: 'Long-term upside', weight: 4 },
   ]);
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [nextId, setNextId] = useState(10);
@@ -52,7 +52,7 @@ export function DecisionHelperTool() {
 
   const summary = [
     question.trim() ? tx('Decision: {name}', { name: question.trim() }) : '',
-    tx('Criteria: {list}', { list: criteria.map((criterion) => tx('{name} (weight {weight})', { name: criterion.name, weight: criterion.weight })).join('; ') }),
+    tx('Criteria: {list}', { list: criteria.map((criterion) => tx('{name} (weight {weight})', { name: tx(criterion.name), weight: criterion.weight })).join('; ') }),
     ...scored.map((option) => `${label(option)}: ${option.percent}%`),
     leaders.length === 1 ? tx('Leading option: {name}', { name: label(leaders[0]) }) : tx('Tie between the leading options'),
   ]
@@ -90,9 +90,9 @@ export function DecisionHelperTool() {
               <tr key={criterion.id}>
                 <td className='pe-2'>
                   <div className='flex items-center gap-2'>
-                    <input aria-label={tx('Criterion name')} value={criterion.name} onChange={(event) => setCriteria((prev) => prev.map((item) => (item.id === criterion.id ? { ...item, name: event.target.value } : item)))} className={nameInputClass} />
+                    <input aria-label={tx('Criterion name')} value={tx(criterion.name)} onChange={(event) => setCriteria((prev) => prev.map((item) => (item.id === criterion.id ? { ...item, name: event.target.value } : item)))} className={nameInputClass} />
                     <select
-                      aria-label={tx('Weight for {name}', { name: criterion.name })}
+                      aria-label={tx('Weight for {name}', { name: tx(criterion.name) })}
                       value={criterion.weight}
                       onChange={(event) => setCriteria((prev) => prev.map((item) => (item.id === criterion.id ? { ...item, weight: Number(event.target.value) } : item)))}
                       className='h-10 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-sm'
@@ -100,7 +100,7 @@ export function DecisionHelperTool() {
                       {[1, 2, 3, 4, 5].map((weight) => <option key={weight} value={weight}>×{weight}</option>)}
                     </select>
                     {criteria.length > 1 ? (
-                      <button type='button' aria-label={tx('Remove {name}', { name: criterion.name })} onClick={() => setCriteria((prev) => prev.filter((item) => item.id !== criterion.id))} className='text-[var(--color-muted)] hover:text-[var(--color-text)]'>
+                      <button type='button' aria-label={tx('Remove {name}', { name: tx(criterion.name) })} onClick={() => setCriteria((prev) => prev.filter((item) => item.id !== criterion.id))} className='text-[var(--color-muted)] hover:text-[var(--color-text)]'>
                         <X size={14} />
                       </button>
                     ) : null}
@@ -108,7 +108,7 @@ export function DecisionHelperTool() {
                 </td>
                 {options.map((option) => (
                   <td key={option.id} className='px-1'>
-                    <div className='flex justify-center gap-1' role='radiogroup' aria-label={tx('{option} on {criterion}', { option: label(option), criterion: criterion.name })}>
+                    <div className='flex justify-center gap-1' role='radiogroup' aria-label={tx('{option} on {criterion}', { option: label(option), criterion: tx(criterion.name) })}>
                       {[1, 2, 3, 4, 5].map((value) => {
                         const active = rating(option.id, criterion.id) >= value;
                         return (

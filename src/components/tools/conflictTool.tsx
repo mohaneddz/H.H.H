@@ -107,7 +107,7 @@ function BeforeConversation() {
               >
                 <p className='font-heading text-xl text-[var(--color-text-strong)]'>{side === 'me' ? tx('My seat') : tx('Their seat')}</p>
                 <p className='text-sm text-[var(--color-muted)]'>
-                  {(side === 'me' ? myNeeds : theirNeeds).map((item) => tx(item)).join(', ') || (seat === side ? 'Pick below' : 'Tap to sit here')}
+                  {(side === 'me' ? myNeeds : theirNeeds).map((item) => tx(item)).join(', ') || tx(seat === side ? 'Pick below' : 'Tap to sit here')}
                 </p>
               </button>
             </div>

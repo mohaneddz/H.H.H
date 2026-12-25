@@ -12,3 +12,8 @@ export function translate(locale: Locale, text: string, values?: TranslateValues
   const template = entry ? entry[locale === 'fr' ? 0 : 1] : text;
   return values ? template.replace(/\{(\w+)\}/g, (match, name: string) => String(values[name] ?? match)) : template;
 }
+
+export type Translate = (text: string, values?: TranslateValues) => string;
+
+/** The default for code that builds text outside the interface, such as tests. */
+export const english: Translate = (text, values) => translate('en', text, values);

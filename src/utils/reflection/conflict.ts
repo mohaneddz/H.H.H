@@ -1,3 +1,5 @@
+import { english, type Translate } from '@/i18n/translate';
+
 export const conflictFeelings = ['Hurt', 'Frustrated', 'Worried', 'Disappointed', 'Confused', 'Overwhelmed', 'Unheard', 'Embarrassed'];
 
 export const landedFeelings = ['Heard', 'Dismissed', 'Defensive', 'Calm', 'Angry', 'Hurt', 'Relieved', 'Confused'];
@@ -42,13 +44,13 @@ function trimEnd(text: string) {
   return text.trim().replace(/[.!?]+$/, '');
 }
 
-export function buildOpeningLine({ situation, feeling, need, request }: { situation: string; feeling: string; need: string; request: string }): string {
+export function buildOpeningLine({ situation, feeling, need, request }: { situation: string; feeling: string; need: string; request: string }, tx: Translate = english): string {
   const parts: string[] = [];
-  if (situation.trim()) parts.push(`When ${trimEnd(situation)},`);
-  if (feeling && need) parts.push(`I felt ${feeling.toLowerCase()} because I need ${need.toLowerCase()}.`);
-  else if (feeling) parts.push(`I felt ${feeling.toLowerCase()}.`);
-  else if (need) parts.push(`I need ${need.toLowerCase()}.`);
-  if (request.trim()) parts.push(`Would you be willing to ${trimEnd(request).replace(/^to /i, '')}?`);
+  if (situation.trim()) parts.push(tx('When {situation},', { situation: trimEnd(situation) }));
+  if (feeling && need) parts.push(tx('I felt {feeling} because I need {need}.', { feeling: tx(feeling).toLowerCase(), need: tx(need).toLowerCase() }));
+  else if (feeling) parts.push(tx('I felt {feeling}.', { feeling: tx(feeling).toLowerCase() }));
+  else if (need) parts.push(tx('I need {need}.', { need: tx(need).toLowerCase() }));
+  if (request.trim()) parts.push(tx('Would you be willing to {request}?', { request: trimEnd(request).replace(/^to /i, '') }));
   return parts.join(' ');
 }
 
@@ -72,16 +74,16 @@ export function describeConflictBefore({
   heat: number;
   opening: string;
   boundary: string;
-}): string {
+}, tx: Translate = english): string {
   const shared = commonNeeds(myNeeds, theirNeeds);
   return [
-    myNeeds.length ? `I need: ${myNeeds.join(', ')}` : '',
-    theirNeeds.length ? `They might need: ${theirNeeds.join(', ')}` : '',
-    shared.length ? `Common ground: ${shared.join(', ')}` : '',
-    theirView.trim() ? `Their side: ${theirView.trim()}` : '',
-    `Heat: ${heat}/10`,
-    opening ? `Opening: ${opening}` : '',
-    boundary.trim() ? `I will not accept: ${boundary.trim()}` : '',
+    myNeeds.length ? tx('I need: {list}', { list: myNeeds.map((item) => tx(item)).join(', ') }) : '',
+    theirNeeds.length ? tx('They might need: {list}', { list: theirNeeds.map((item) => tx(item)).join(', ') }) : '',
+    shared.length ? tx('Common ground: {list}', { list: shared.map((item) => tx(item)).join(', ') }) : '',
+    theirView.trim() ? tx('Their side: {text}', { text: theirView.trim() }) : '',
+    tx('Heat: {count}/10', { count: heat }),
+    opening ? tx('Opening: {text}', { text: opening }) : '',
+    boundary.trim() ? tx('I will not accept: {text}', { text: boundary.trim() }) : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -97,12 +99,12 @@ export function describeConflictAfter({
   landed: string[];
   myShare: number;
   repairs: string[];
-}): string {
+}, tx: Translate = english): string {
   return [
-    moments.length ? `What happened: ${moments.map((moment) => `${moment.text} (${moment.heat})`).join(' → ')}` : '',
-    landed.length ? `I felt: ${landed.join(', ')}` : '',
-    `My part: about ${myShare}%`,
-    repairs.length ? `Repair: ${repairs.join('; ')}` : '',
+    moments.length ? tx('What happened: {list}', { list: moments.map((moment) => `${moment.text} (${tx(moment.heat)})`).join(' → ') }) : '',
+    landed.length ? tx('I felt: {list}', { list: landed.map((item) => tx(item)).join(', ') }) : '',
+    tx('My part: about {count}%', { count: myShare }),
+    repairs.length ? tx('Repair: {list}', { list: repairs.map((item) => tx(item)).join('; ') }) : '',
   ]
     .filter(Boolean)
     .join('\n');

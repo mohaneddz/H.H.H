@@ -9,10 +9,12 @@ import { SaveToThoughtsButton } from '@/components/tools/saveToThoughtsButton';
 import { valueOptions } from '@/data/reflectionTools';
 import { cn } from '@/utils/cn';
 import { Tx } from '@/i18n/translated';
+import { useLocale } from '@/i18n/useLocale';
 
 const maxPicks = 10;
 
 export function ValuesSorterTool() {
+  const { tx } = useLocale();
   const [stage, setStage] = useState<'pick' | 'rank'>('pick');
   const [custom, setCustom] = useState('');
   const [options, setOptions] = useState(valueOptions);
@@ -41,21 +43,21 @@ export function ValuesSorterTool() {
     setCustom('');
   };
 
-  const summary = ranked.map((value, index) => `${index + 1}. ${value}`).join('\n');
+  const summary = ranked.map((value, index) => `${index + 1}. ${tx(value)}`).join('\n');
 
   if (stage === 'pick') {
     return (
       <Card className='space-y-5 p-5 sm:p-6'>
         <div className='flex flex-wrap items-end justify-between gap-3'>
           <div className='space-y-1'>
-            <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'>Pick up to {maxPicks} values</h2>
-            <p className='text-sm text-[var(--color-muted)]'>Choose what you actually live by, or want to — not what sounds good.</p>
+            <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'>{tx('Pick up to {count} values', { count: maxPicks })}</h2>
+            <p className='text-sm text-[var(--color-muted)]'><Tx>Choose what you actually live by, or want to — not what sounds good.</Tx></p>
           </div>
           <p className='font-heading text-3xl tabular-nums text-[var(--color-text-strong)]'>
             {ranked.length}<span className='text-base text-[var(--color-muted)]'>/{maxPicks}</span>
           </p>
         </div>
-        <ChipGroup label='Values' options={options} selected={ranked} onToggle={toggle} />
+        <ChipGroup label={tx('Values')} options={options} selected={ranked} onToggle={toggle} />
         <form
           className='flex max-w-sm gap-2'
           onSubmit={(event) => {
@@ -67,7 +69,7 @@ export function ValuesSorterTool() {
             value={custom}
             onChange={(event) => setCustom(event.target.value)}
             maxLength={30}
-            placeholder='Add your own value'
+            placeholder={tx('Add your own value')}
             className='h-10 flex-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-sm outline-none focus:border-[var(--color-primary)]'
           />
           <Button type='submit' variant='secondary' disabled={!custom.trim()}>
@@ -77,7 +79,7 @@ export function ValuesSorterTool() {
         </form>
         <div className='flex justify-end'>
           <Button onClick={() => setStage('rank')} disabled={ranked.length < 3}>
-            Rank them
+            <Tx>Rank them</Tx>
             <ArrowRight size={14} />
           </Button>
         </div>
@@ -89,8 +91,8 @@ export function ValuesSorterTool() {
     <div className='grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'>
       <Card className='space-y-4 p-5 sm:p-6'>
         <div className='space-y-1'>
-          <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'>Put them in order</h2>
-          <p className='text-sm text-[var(--color-muted)]'>Drag, or use the arrows. If two clash, which one would you protect?</p>
+          <h2 className='font-heading text-3xl text-[var(--color-text-strong)]'><Tx>Put them in order</Tx></h2>
+          <p className='text-sm text-[var(--color-muted)]'><Tx>Drag, or use the arrows. If two clash, which one would you protect?</Tx></p>
         </div>
         <ol className='space-y-2'>
           {ranked.map((value, index) => (
@@ -115,11 +117,11 @@ export function ValuesSorterTool() {
               <span className={cn('grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold', index < 3 ? 'bg-[var(--color-primary)] text-[var(--color-surface)]' : 'bg-[var(--color-surface-soft)] text-[var(--color-muted)]')}>
                 {index + 1}
               </span>
-              <span className='flex-1 text-sm font-medium text-[var(--color-text)]'>{value}</span>
-              <Button size='sm' variant='ghost' aria-label={`Move ${value} up`} disabled={index === 0} onClick={() => move(index, index - 1)}>
+              <span className='flex-1 text-sm font-medium text-[var(--color-text)]'>{tx(value)}</span>
+              <Button size='sm' variant='ghost' aria-label={tx('Move {value} up', { value: tx(value) })} disabled={index === 0} onClick={() => move(index, index - 1)}>
                 <ArrowUp size={14} />
               </Button>
-              <Button size='sm' variant='ghost' aria-label={`Move ${value} down`} disabled={index === ranked.length - 1} onClick={() => move(index, index + 1)}>
+              <Button size='sm' variant='ghost' aria-label={tx('Move {value} down', { value: tx(value) })} disabled={index === ranked.length - 1} onClick={() => move(index, index + 1)}>
                 <ArrowDown size={14} />
               </Button>
             </li>
@@ -127,22 +129,22 @@ export function ValuesSorterTool() {
         </ol>
         <Button variant='ghost' onClick={() => setStage('pick')}>
           <ArrowLeft size={14} />
-          Change picks
+          <Tx>Change picks</Tx>
         </Button>
       </Card>
 
       <Card className='space-y-4 p-5 sm:p-6'>
-        <p className='text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'>Your core three</p>
+        <p className='text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'><Tx>Your core three</Tx></p>
         <div className='space-y-2'>
           {ranked.slice(0, 3).map((value) => (
-            <p key={value} className='font-heading text-3xl text-[var(--color-text-strong)]'>{value}</p>
+            <p key={value} className='font-heading text-3xl text-[var(--color-text-strong)]'>{tx(value)}</p>
           ))}
         </div>
         <p className='text-sm leading-6 text-[var(--color-muted)]'>
-          Try this week: when a choice feels hard, ask which option honours {ranked[0]?.toLowerCase()} more. Notice where your calendar and your top three disagree.
+          {tx('Try this week: when a choice feels hard, ask which option honours {value} more. Notice where your calendar and your top three disagree.', { value: tx(ranked[0] ?? '').toLowerCase() })}
         </p>
         <div className='flex flex-wrap items-center justify-between gap-3'>
-          <SaveToThoughtsButton toolId='values-sorter' title={`My values: ${ranked.slice(0, 3).join(', ')}`} content={summary} tags={['values']} />
+          <SaveToThoughtsButton toolId='values-sorter' title={tx('My values: {list}', { list: ranked.slice(0, 3).map((value) => tx(value)).join(', ') })} content={summary} tags={['values']} />
           <Button
             variant='ghost'
             onClick={() => {

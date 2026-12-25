@@ -1,3 +1,5 @@
+import { english, type Translate } from '@/i18n/translate';
+
 export type Zone = 'control' | 'influence' | 'outside';
 export type Weight = 1 | 2 | 3;
 
@@ -58,20 +60,20 @@ export function describeUnpacking({
   evidence: EvidenceItem[];
   traps: string[];
   nextStep: string;
-}): string {
+}, tx: Translate = english): string {
   const balance = evidenceBalance(evidence);
   const inZone = (zone: Zone) => pieces.filter((piece) => piece.zone === zone).map((piece) => piece.text);
-  const lines = [`Thought: ${thought.trim()}`];
+  const lines = [tx('Thought: {text}', { text: thought.trim() })];
 
   for (const zone of zones) {
     const items = inZone(zone.id);
-    if (items.length) lines.push(`${zone.label}: ${items.join(', ')}`);
+    if (items.length) lines.push(`${tx(zone.label)}: ${items.join(', ')}`);
   }
   if (evidence.length) {
-    lines.push(`Evidence: ${balance.forWeight} for, ${balance.againstWeight} against`);
+    lines.push(tx('Evidence: {for} for, {against} against', { for: balance.forWeight, against: balance.againstWeight }));
   }
-  if (traps.length) lines.push(`Thinking traps: ${traps.join(', ')}`);
-  if (nextStep.trim()) lines.push(`Next step: ${nextStep.trim()}`);
+  if (traps.length) lines.push(tx('Thinking traps: {list}', { list: traps.map((item) => tx(item)).join(', ') }));
+  if (nextStep.trim()) lines.push(tx('Next step: {text}', { text: nextStep.trim() }));
 
   return lines.join('\n');
 }

@@ -1,3 +1,5 @@
+import { english, type Translate } from '@/i18n/translate';
+
 export type LoopNode = 'cue' | 'routine' | 'reward';
 
 export const cueOptions = ['A time of day', 'A place', 'A feeling', 'Other people', 'Finishing something', 'Boredom', 'Tiredness'];
@@ -28,9 +30,9 @@ function lowerFirst(text: string) {
 }
 
 /** The implementation-intention form: "When [cue], I will [routine]." */
-export function buildPlan(cue: string, routine: string): string {
+export function buildPlan(cue: string, routine: string, tx: Translate = english): string {
   if (!cue.trim() || !routine.trim()) return '';
-  return `When ${lowerFirst(cue.trim()).replace(/[.,]+$/, '')}, I will ${lowerFirst(routine.trim()).replace(/\.+$/, '')}.`;
+  return tx('When {cue}, I will {routine}.', { cue: lowerFirst(cue.trim()).replace(/[.,]+$/, ''), routine: lowerFirst(routine.trim()).replace(/\.+$/, '') });
 }
 
 export function loopProgress({ cues, habit, rewards }: { cues: string[]; habit: string; rewards: string[] }): Record<LoopNode, boolean> {
@@ -51,13 +53,13 @@ export function describeHabitLoop({
   rewards: string[];
   newRoutine: string;
   plan: string;
-}): string {
+}, tx: Translate = english): string {
   return [
-    habit.trim() ? `Habit: ${habit.trim()}` : '',
-    cues.length ? `Cue: ${cues.join(', ')}${cueDetail.trim() ? ` (${cueDetail.trim()})` : ''}` : '',
-    rewards.length ? `Reward: ${rewards.join(', ')}` : '',
-    newRoutine.trim() ? `New routine: ${newRoutine.trim()}` : '',
-    plan.trim() ? `Plan: ${plan.trim()}` : '',
+    habit.trim() ? tx('Habit: {text}', { text: habit.trim() }) : '',
+    cues.length ? tx('Cue: {list}', { list: `${cues.map((item) => tx(item)).join(', ')}${cueDetail.trim() ? ` (${cueDetail.trim()})` : ''}` }) : '',
+    rewards.length ? tx('Reward: {list}', { list: rewards.map((item) => tx(item)).join(', ') }) : '',
+    newRoutine.trim() ? tx('New routine: {text}', { text: tx(newRoutine.trim()) }) : '',
+    plan.trim() ? tx('Plan: {text}', { text: plan.trim() }) : '',
   ]
     .filter(Boolean)
     .join('\n');

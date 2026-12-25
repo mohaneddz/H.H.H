@@ -66,7 +66,7 @@ export function DomainBreakdownCard({ domains, direction = 'worse' }: { domains:
           {direction === 'neutral' ? tx('Trait profile') : tx('Subscale breakdown')}
         </p>
         {direction === 'neutral' ? (
-          <p className='text-xs text-[var(--color-muted)]'><Tx>{"Bars show your position within each scale's own range, not a comparison with others."}</Tx></p>
+          <p className='text-xs text-[var(--color-muted)]'><Tx>{tx("Bars show your position within each scale's own range, not a comparison with others.")}</Tx></p>
         ) : null}
       </div>
 

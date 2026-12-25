@@ -16,11 +16,14 @@ import {
   type ThoughtPiece,
   type Zone,
 } from '@/utils/reflection/overthinking';
+import { useLocale } from '@/i18n/useLocale';
+import { Tx } from '@/i18n/translated';
 
 const inputClass =
   'h-10 w-full min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm outline-none focus:border-[var(--color-primary)]';
 
 function AddField({ placeholder, label, onAdd }: { placeholder: string; label: string; onAdd: (text: string) => void }) {
+  const { tx } = useLocale();
   const [value, setValue] = useState('');
   return (
     <form
@@ -33,7 +36,7 @@ function AddField({ placeholder, label, onAdd }: { placeholder: string; label: s
       }}
     >
       <input value={value} onChange={(event) => setValue(event.target.value)} placeholder={placeholder} maxLength={60} aria-label={label} className={inputClass} />
-      <Button type='submit' size='sm' variant='secondary' disabled={!value.trim()} aria-label={`Add: ${label}`}>
+      <Button type='submit' size='sm' variant='secondary' disabled={!value.trim()} aria-label={`${tx('Add')}: ${label}`}>
         <Plus size={14} />
       </Button>
     </form>
@@ -41,6 +44,7 @@ function AddField({ placeholder, label, onAdd }: { placeholder: string; label: s
 }
 
 function PieceChip({ piece, selected, onSelect, onRemove }: { piece: ThoughtPiece; selected: boolean; onSelect: () => void; onRemove: () => void }) {
+  const { tx } = useLocale();
   return (
     <span
       draggable
@@ -55,7 +59,7 @@ function PieceChip({ piece, selected, onSelect, onRemove }: { piece: ThoughtPiec
       <button type='button' onClick={(event) => { event.stopPropagation(); onSelect(); }} aria-pressed={selected}>
         {piece.text}
       </button>
-      <button type='button' aria-label={`Remove ${piece.text}`} onClick={(event) => { event.stopPropagation(); onRemove(); }} className='opacity-60 hover:opacity-100'>
+      <button type='button' aria-label={tx('Remove {name}', { name: piece.text })} onClick={(event) => { event.stopPropagation(); onRemove(); }} className='opacity-60 hover:opacity-100'>
         <X size={12} />
       </button>
     </span>
@@ -79,6 +83,7 @@ function ControlCircles({
   onPlace: (zone: Zone, pieceId?: number) => void;
   renderChip: (piece: ThoughtPiece) => ReactNode;
 }) {
+  const { tx } = useLocale();
   const zoneBox = (zone: (typeof zones)[number], inner?: ReactNode) => {
     const here = pieces.filter((piece) => piece.zone === zone.id);
     return (
@@ -100,7 +105,7 @@ function ControlCircles({
         )}
       >
         <div className='flex flex-wrap items-baseline justify-between gap-2'>
-          <p className='text-sm font-semibold text-[var(--color-text-strong)]'>{zone.label}</p>
+          <p className='text-sm font-semibold text-[var(--color-text-strong)]'>{tx(zone.label)}</p>
           {selectedId !== null ? (
             <button
               type='button'
@@ -110,10 +115,10 @@ function ControlCircles({
               }}
               className='rounded-full bg-[var(--color-primary)] px-3 py-0.5 text-xs font-semibold text-[var(--color-surface)]'
             >
-              Move here
+              <Tx>Move here</Tx>
             </button>
           ) : (
-            <p className='text-xs text-[var(--color-muted)]'>{zone.hint}</p>
+            <p className='text-xs text-[var(--color-muted)]'>{tx(zone.hint)}</p>
           )}
         </div>
         <div className='flex min-h-8 flex-wrap gap-2'>{here.map(renderChip)}</div>
@@ -127,6 +132,7 @@ function ControlCircles({
 }
 
 function Balance({ evidence }: { evidence: EvidenceItem[] }) {
+  const { tx } = useLocale();
   const { angle, forWeight, againstWeight } = evidenceBalance(evidence);
   const pivot = { x: 160, y: 70 };
   const arm = 120;
@@ -138,7 +144,7 @@ function Balance({ evidence }: { evidence: EvidenceItem[] }) {
   ].map((pan) => ({ ...pan, x: pivot.x + pan.side * arm * Math.cos(tilt), y: pivot.y + pan.side * arm * Math.sin(tilt) }));
 
   return (
-    <svg viewBox='0 0 320 180' className='mx-auto w-full max-w-md' role='img' aria-label={`Supports: ${forWeight}. Does not fit: ${againstWeight}.`}>
+    <svg viewBox='0 0 320 180' className='mx-auto w-full max-w-md' role='img' aria-label={tx('Supports: {for}. Does not fit: {against}.', { for: forWeight, against: againstWeight })}>
       <polygon points={`${pivot.x},${pivot.y} 140,170 180,170`} fill='var(--color-muted)' opacity='0.5' />
       <rect
         x={pivot.x - arm - 10}
@@ -156,7 +162,7 @@ function Balance({ evidence }: { evidence: EvidenceItem[] }) {
           <line x1='0' y1='0' x2='24' y2='30' stroke='var(--color-muted)' />
           <path d='M -30 30 Q 0 52 30 30 Z' fill={pan.color} opacity='0.9' />
           <text y='43' textAnchor='middle' fontSize='14' fontWeight='700' fill='white'>{pan.weight}</text>
-          <text y='-14' textAnchor='middle' fontSize='12' fill='var(--color-muted)'>{pan.label}</text>
+          <text y='-14' textAnchor='middle' fontSize='12' fill='var(--color-muted)'>{tx(pan.label)}</text>
         </g>
       ))}
     </svg>
@@ -164,6 +170,7 @@ function Balance({ evidence }: { evidence: EvidenceItem[] }) {
 }
 
 function WorryWindow({ count }: { count: number }) {
+  const { tx } = useLocale();
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [total, setTotal] = useState(0);
   const running = secondsLeft !== null && secondsLeft > 0;
@@ -186,15 +193,15 @@ function WorryWindow({ count }: { count: number }) {
     <div className='space-y-3 rounded-[1.4rem] border border-dashed border-[var(--color-border)] p-4'>
       <p className='text-sm text-[var(--color-muted)]'>
         {count
-          ? `${count} piece${count > 1 ? 's are' : ' is'} out of your hands. Instead of fighting the worry all day, give it a set window, then stop.`
-          : 'Anything left out of your hands can get a set worry window instead of the whole day.'}
+          ? tx('Pieces out of your hands: {count}. Instead of fighting the worry all day, give it a set window, then stop.', { count })
+          : tx('Anything left out of your hands can get a set worry window instead of the whole day.')}
       </p>
       {secondsLeft === null ? (
         <div className='flex flex-wrap gap-2'>
           {[5, 10, 15].map((minutes) => (
             <Button key={minutes} size='sm' variant='secondary' onClick={() => start(minutes)}>
               <Timer size={14} />
-              {minutes} min
+              {tx('Start a {count} min window', { count: minutes })}
             </Button>
           ))}
         </div>
@@ -217,14 +224,14 @@ function WorryWindow({ count }: { count: number }) {
           </svg>
           <div className='space-y-2'>
             <p className='font-heading text-3xl tabular-nums text-[var(--color-text-strong)]'>
-              {secondsLeft === 0 ? 'Time is up' : `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')}`}
+              {secondsLeft === 0 ? tx('Time is up') : `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')}`}
             </p>
             <p className='text-sm text-[var(--color-muted)]'>
-              {secondsLeft === 0 ? 'Close the worry here. If it comes back later, note it for tomorrow’s window.' : 'Worry on purpose. Write, pace, think it through.'}
+              {secondsLeft === 0 ? tx('Close the worry here. If it comes back later, note it for tomorrow’s window.') : tx('Worry on purpose. Write, pace, think it through.')}
             </p>
             <Button size='sm' variant='secondary' onClick={() => setSecondsLeft(null)}>
               <Pause size={14} />
-              {secondsLeft === 0 ? 'Done' : 'Stop early'}
+              {secondsLeft === 0 ? tx('Done') : tx('Stop early')}
             </Button>
           </div>
         </div>
@@ -234,6 +241,7 @@ function WorryWindow({ count }: { count: number }) {
 }
 
 export function OverthinkingTool() {
+  const { tx } = useLocale();
   const [thought, setThought] = useState('');
   const [pieces, setPieces] = useState<ThoughtPiece[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -276,38 +284,38 @@ export function OverthinkingTool() {
 
   return (
     <div className='space-y-4'>
-      <ToolStep number={1} title='Catch the thought' hint='Write it exactly as it sounds in your head.'>
+      <ToolStep number={1} title={tx('Catch the thought')} hint={tx('Write it exactly as it sounds in your head.')}>
         <input
           value={thought}
           onChange={(event) => setThought(event.target.value)}
-          placeholder='They went quiet after my message, so they must be annoyed with me.'
+          placeholder={tx('They went quiet after my message, so they must be annoyed with me.')}
           maxLength={200}
-          aria-label='The looping thought'
+          aria-label={tx('The looping thought')}
           className={cn(inputClass, 'h-12 text-base')}
         />
       </ToolStep>
 
-      <ToolStep number={2} title='Sort the pieces' hint='Break the situation into parts. Then tap a piece and tap a circle, or drag it there.'>
-        <AddField placeholder='Their reply, my tone, the deadline…' label='A piece of the situation' onAdd={(text) => setPieces((prev) => [...prev, { id: Date.now(), text, zone: null }])} />
+      <ToolStep number={2} title={tx('Sort the pieces')} hint={tx('Break the situation into parts. Then tap a piece and tap a circle, or drag it there.')}>
+        <AddField placeholder={tx('Their reply, my tone, the deadline…')} label={tx('A piece of the situation')} onAdd={(text) => setPieces((prev) => [...prev, { id: Date.now(), text, zone: null }])} />
         {unsorted.length ? (
           <div className='flex flex-wrap items-center gap-2'>
-            <span className='text-xs uppercase tracking-[0.16em] text-[var(--color-muted)]'>Not sorted yet</span>
+            <span className='text-xs uppercase tracking-[0.16em] text-[var(--color-muted)]'><Tx>Not sorted yet</Tx></span>
             {unsorted.map(chip)}
           </div>
         ) : null}
         <ControlCircles pieces={pieces} selectedId={selectedId} onPlace={place} renderChip={chip} />
       </ToolStep>
 
-      <ToolStep number={3} title='Weigh it' hint='Facts only. A heavier item counts for more; tap one to change its weight.'>
+      <ToolStep number={3} title={tx('Weigh it')} hint={tx('Facts only. A heavier item counts for more; tap one to change its weight.')}>
         <Balance evidence={evidence} />
-        <p className='text-center text-sm text-[var(--color-muted)]'>{verdict}</p>
+        <p className='text-center text-sm text-[var(--color-muted)]'>{tx(verdict)}</p>
         <div className='grid gap-4 md:grid-cols-2'>
           {(['for', 'against'] as const).map((side) => (
             <div key={side} className='space-y-2'>
-              <p className='text-sm font-semibold text-[var(--color-text-strong)]'>{side === 'for' ? 'Supports the thought' : 'Does not fit the thought'}</p>
+              <p className='text-sm font-semibold text-[var(--color-text-strong)]'>{side === 'for' ? tx('Supports the thought') : tx('Does not fit the thought')}</p>
               <AddField
-                placeholder={side === 'for' ? 'They usually reply within an hour' : 'They said they had a busy week'}
-                label={side === 'for' ? 'Evidence that supports it' : 'Evidence that does not fit'}
+                placeholder={side === 'for' ? tx('They usually reply within an hour') : tx('They said they had a busy week')}
+                label={side === 'for' ? tx('Evidence that supports it') : tx('Evidence that does not fit')}
                 onAdd={addEvidence(side)}
               />
               <div className='flex flex-wrap gap-2'>
@@ -317,7 +325,7 @@ export function OverthinkingTool() {
                       type='button'
                       className='inline-flex items-center gap-2'
                       onClick={() => setEvidence((prev) => prev.map((entry) => (entry.id === item.id ? { ...entry, weight: cycleWeight(entry.weight) } : entry)))}
-                      aria-label={`${item.text}, weight ${item.weight} of 3. Change weight.`}
+                      aria-label={tx('{text}, weight {weight} of 3. Change weight.', { text: item.text, weight: item.weight })}
                     >
                       {item.text}
                       <span className='flex gap-0.5' aria-hidden>
@@ -326,7 +334,7 @@ export function OverthinkingTool() {
                         ))}
                       </span>
                     </button>
-                    <button type='button' aria-label={`Remove ${item.text}`} onClick={() => setEvidence((prev) => prev.filter((entry) => entry.id !== item.id))} className='opacity-60 hover:opacity-100'>
+                    <button type='button' aria-label={tx('Remove {name}', { name: item.text })} onClick={() => setEvidence((prev) => prev.filter((entry) => entry.id !== item.id))} className='opacity-60 hover:opacity-100'>
                       <X size={12} />
                     </button>
                   </span>
@@ -337,7 +345,7 @@ export function OverthinkingTool() {
         </div>
       </ToolStep>
 
-      <ToolStep number={4} title='Spot the trap' hint='Tap any pattern you recognise in the thought.'>
+      <ToolStep number={4} title={tx('Spot the trap')} hint={tx('Tap any pattern you recognise in the thought.')}>
         <div className='grid gap-2 sm:grid-cols-2 lg:grid-cols-3'>
           {thinkingTraps.map((trap) => {
             const active = traps.includes(trap.label);
@@ -352,18 +360,18 @@ export function OverthinkingTool() {
                   active ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/10' : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/50',
                 )}
               >
-                <span className='block text-sm font-semibold text-[var(--color-text-strong)]'>{trap.label}</span>
-                <span className='block text-xs text-[var(--color-muted)]'>{trap.example}</span>
+                <span className='block text-sm font-semibold text-[var(--color-text-strong)]'>{tx(trap.label)}</span>
+                <span className='block text-xs text-[var(--color-muted)]'>{tx(trap.example)}</span>
               </button>
             );
           })}
         </div>
       </ToolStep>
 
-      <ToolStep number={5} title='Act or park it' hint='Do one thing about what you control. Give the rest a window.'>
+      <ToolStep number={5} title={tx('Act or park it')} hint={tx('Do one thing about what you control. Give the rest a window.')}>
         {controllable.length ? (
           <div className='flex flex-wrap items-center gap-2'>
-            <span className='text-sm text-[var(--color-muted)]'>Start from:</span>
+            <span className='text-sm text-[var(--color-muted)]'><Tx>Start from:</Tx></span>
             {controllable.map((piece) => (
               <button
                 key={piece.id}
@@ -376,12 +384,12 @@ export function OverthinkingTool() {
             ))}
           </div>
         ) : null}
-        <input value={nextStep} onChange={(event) => setNextStep(event.target.value)} placeholder='Send a short check-in message tonight' maxLength={160} aria-label='Your next step' className={inputClass} />
+        <input value={nextStep} onChange={(event) => setNextStep(event.target.value)} placeholder={tx('Send a short check-in message tonight')} maxLength={160} aria-label={tx('Your next step')} className={inputClass} />
         <WorryWindow count={outside.length} />
         <SaveToThoughtsButton
           toolId='overthinking-unpacker'
-          title='Unpacking a looping thought'
-          content={describeUnpacking({ thought, pieces, evidence, traps, nextStep })}
+          title={tx('Unpacking a looping thought')}
+          content={describeUnpacking({ thought, pieces, evidence, traps, nextStep }, tx)}
           tags={['overthinking']}
           disabled={!thought.trim()}
         />

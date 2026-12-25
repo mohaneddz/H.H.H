@@ -47,7 +47,7 @@ export function AIChatBox({ context }: { context: AIResultContext }) {
     <Card className='space-y-4 p-5'>
       <div className='space-y-1'>
         <h3 className='font-heading text-2xl text-[var(--color-text-strong)]'><Tx>Ask a follow-up</Tx></h3>
-        <p className='text-xs text-[var(--color-muted)]'><Tx>{"The chat sees this result's summary and your messages, nothing else. Conversations are not stored."}</Tx></p>
+        <p className='text-xs text-[var(--color-muted)]'><Tx>{tx("The chat sees this result's summary and your messages, nothing else. Conversations are not stored.")}</Tx></p>
       </div>
 
       {messages.length ? (

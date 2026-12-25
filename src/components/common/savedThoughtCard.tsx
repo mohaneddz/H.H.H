@@ -40,7 +40,7 @@ export function SavedThoughtCard({ thought, onDelete }: { thought: SavedThought;
         <span className='rounded-full bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-primary)]'>{tx(sourceLabels[thought.sourceType])}</span>
         {thought.tags.map((tag) => (
           <span key={tag} className='rounded-full bg-[var(--color-surface-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-muted)]'>
-            {tag}
+            {tx(tag)}
           </span>
         ))}
       </div>

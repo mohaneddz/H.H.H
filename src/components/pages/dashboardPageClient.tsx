@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { EmptyState } from '@/components/common/emptyState';
+import { CheckInLinksCard, MoodCalendarCard } from '@/components/dashboard/insightsCard';
 import { TrendCard } from '@/components/dashboard/trendCard';
 import { CheckInTrendsCard } from '@/components/checkIns/checkInTrendsCard';
 import { Card } from '@/components/ui/card';
@@ -67,11 +68,21 @@ export function DashboardPageClient() {
 
       {checkIns.length ? <CheckInTrendsCard entries={checkIns} title='How your days have felt' /> : null}
 
+      {checkIns.length ? (
+        <div className='grid gap-4 lg:grid-cols-2'>
+          <MoodCalendarCard entries={checkIns} />
+          <CheckInLinksCard entries={checkIns} />
+        </div>
+      ) : null}
+
       <div className='grid gap-4 lg:grid-cols-[1.3fr_1fr]'>
         <Card className='space-y-3 p-5'>
           <div className='flex items-center justify-between'>
             <p className='text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]'>Latest per test</p>
-            <Link href={routes.results} className='text-sm font-semibold text-[var(--color-primary)]'>All results</Link>
+            <span className='flex gap-3'>
+              <Link href={routes.report} className='text-sm font-semibold text-[var(--color-primary)]'>Summary report</Link>
+              <Link href={routes.results} className='text-sm font-semibold text-[var(--color-primary)]'>All results</Link>
+            </span>
           </div>
           {perTest.length ? (
             <ul className='divide-y divide-[var(--color-border)]'>

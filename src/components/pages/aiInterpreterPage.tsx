@@ -95,7 +95,10 @@ function ResultInterpreter({ result }: { result: TestResultSummary }) {
 
       <Card className='space-y-4 border-[var(--color-panel-border)] bg-[var(--color-panel)] sm:p-6' aria-busy={ai.isPending}>
         <h2 className='font-heading text-2xl text-[var(--color-text-strong)]'>{responseTitle}</h2>
-        {ai.isPending ? <p role='status' className='animate-pulse text-sm text-[var(--color-muted)]'>Preparing your interpretation…</p> : null}
+        {ai.isPending && !ai.partial ? <p role='status' className='animate-pulse text-sm text-[var(--color-muted)]'>Preparing your interpretation…</p> : null}
+        {ai.isPending && ai.partial ? (
+          <AIMarkdown className='rounded-[1.2rem] bg-[var(--color-surface-soft)] p-4 text-[var(--color-text)] sm:p-6'>{ai.partial}</AIMarkdown>
+        ) : null}
         {ai.isError ? <p role='alert' className='text-sm text-[var(--color-danger-text)]'>{ai.error.message} Use Generate to try again.</p> : null}
         {ai.data && !ai.isPending && !ai.isError ? (
           <>

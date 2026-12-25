@@ -26,7 +26,7 @@ export function AIChatBox({ context }: { context: AIResultContext }) {
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [messages.length, chat.isPending]);
+  }, [messages.length, chat.isPending, chat.partial]);
 
   const send = (text: string) => {
     const content = text.trim();
@@ -62,7 +62,11 @@ export function AIChatBox({ context }: { context: AIResultContext }) {
               {message.role === 'assistant' ? <AIMarkdown>{message.content}</AIMarkdown> : <p className='whitespace-pre-wrap break-words'>{message.content}</p>}
             </div>
           ))}
-          {chat.isPending ? <div className='w-16 animate-pulse rounded-2xl bg-[var(--color-surface-soft)] px-4 py-2.5 text-sm text-[var(--color-muted)]'>…</div> : null}
+          {chat.isPending ? (
+            <div className='min-w-0 max-w-[95%] rounded-2xl bg-[var(--color-surface-soft)] px-4 py-2.5 text-sm leading-6 text-[var(--color-text)] sm:max-w-[85%]'>
+              {chat.partial ? <AIMarkdown>{chat.partial}</AIMarkdown> : <span className='animate-pulse text-[var(--color-muted)]'>…</span>}
+            </div>
+          ) : null}
           <div ref={endRef} />
         </div>
       ) : (

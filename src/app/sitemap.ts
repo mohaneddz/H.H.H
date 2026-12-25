@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     routes.learn,
     routes.about,
     routes.privacy,
+    routes.safetyPlan,
   ];
 
   const testPaths = buildTestCatalog(testsData).flatMap((entry) =>

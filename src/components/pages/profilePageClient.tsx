@@ -11,6 +11,7 @@ import { useProfile } from '@/hooks/useProfile';
 import { usePersonalData } from '@/hooks/usePersonalData';
 import { accentOptions, avatarEmojiOptions, clearProfile, fileToAvatarDataUrl } from '@/utils/storage/profile';
 import { clearPersonalData } from '@/utils/storage/personalData';
+import { clearSafetyPlan, mergeSafetyPlans, parseSafetyPlan, readSafetyPlan, writeSafetyPlan } from '@/utils/storage/safetyPlan';
 import { cn } from '@/utils/cn';
 
 export function ProfilePageClient() {
@@ -63,6 +64,7 @@ export function ProfilePageClient() {
         return;
       }
       const added = importSnapshot(parsed);
+      writeSafetyPlan(mergeSafetyPlans(readSafetyPlan(), parseSafetyPlan(parsed.safetyPlan)));
       setImportMessage(added ? `Imported ${added} new ${added === 1 ? 'entry' : 'entries'}. Anything already here was left as it was.` : 'Everything in that file is already on this device.');
     } catch {
       setImportMessage('Could not read that file. Pick a .json export from this app.');
@@ -77,6 +79,7 @@ export function ProfilePageClient() {
       checkIns,
       savedThoughts,
       drafts,
+      safetyPlan: readSafetyPlan(),
     };
 
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -96,6 +99,7 @@ export function ProfilePageClient() {
 
     clearPersonalData();
     clearProfile();
+    clearSafetyPlan();
     setDeletePhrase('');
     setDeleteMessage('All local data erased from this device.');
   };
@@ -257,7 +261,7 @@ export function ProfilePageClient() {
       <Card className='space-y-3 border-[var(--color-danger-border)] bg-[var(--color-danger-bg)]'>
         <h2 className='font-heading text-3xl text-[var(--color-danger-text)]'>Erase local data</h2>
         <p className='text-sm text-[var(--color-muted)]'>
-          Clearing your browser data does the same thing. This removes your profile, results, check-ins, saved thoughts, and
+          Clearing your browser data does the same thing. This removes your profile, results, check-ins, saved thoughts, your safety plan and
           any test in progress. It cannot be undone, so export first if you want a copy.
         </p>
         <Input

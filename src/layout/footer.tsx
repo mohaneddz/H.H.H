@@ -18,6 +18,7 @@ export function Footer() {
   const moreLinks: Array<{ href: string; label: MessageKey }> = [
     { href: routes.collections, label: 'footer.collections' },
     { href: routes.reflectionTools, label: 'footer.reflectionTools' },
+    { href: routes.safetyPlan, label: 'footer.safetyPlan' },
     { href: routes.about, label: 'footer.about' },
     { href: routes.privacy, label: 'footer.privacy' },
   ];

@@ -15,6 +15,8 @@ export const routes = {
   article: (id: string) => `/learn/${id}`,
   savedThoughts: '/saved-thoughts',
   privacy: '/privacy',
+  safetyPlan: '/safety-plan',
+  report: '/report',
   about: '/about',
 } as const;
 

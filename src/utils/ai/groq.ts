@@ -1,6 +1,8 @@
 import 'server-only';
+import type { Locale } from '@/i18n/messages';
 import type { AIInterpretationMode } from '@/types/result';
 import type { AIResultContext, ChatMessage } from '@/utils/ai/context';
+import { sseToText } from '@/utils/ai/sse';
 
 interface GroqMessage {
   role: 'system' | 'user' | 'assistant';
@@ -23,19 +25,23 @@ async function callGroq(messages: GroqMessage[]) {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({ model, temperature: 0.5, max_tokens: 700, messages }),
-    signal: AbortSignal.timeout(25_000),
+    body: JSON.stringify({ model, temperature: 0.5, max_tokens: 900, stream: true, messages }),
+    signal: AbortSignal.timeout(45_000),
   });
 
   if (!response.ok) {
     throw new Error(`Groq responded with ${response.status}.`);
   }
 
-  const json = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
-  const content = json.choices?.[0]?.message?.content?.trim();
-  if (!content) throw new Error('Groq returned an empty response.');
-  return content;
+  if (!response.body) throw new Error('Groq returned an empty response.');
+  return sseToText(response.body);
 }
+
+const replyLanguage: Record<Locale, string> = {
+  en: '',
+  fr: ' Always answer in French.',
+  ar: ' Always answer in Modern Standard Arabic.',
+};
 
 const baseSystemPrompt = [
   'You are the reflection companion inside Happy Healthy Human, a private self-reflection app.',
@@ -68,16 +74,16 @@ function describeContext(context: AIResultContext) {
   return lines.join('\n');
 }
 
-export function interpretResult(context: AIResultContext, mode: AIInterpretationMode) {
+export function interpretResult(context: AIResultContext, mode: AIInterpretationMode, locale: Locale) {
   return callGroq([
-    { role: 'system', content: `${baseSystemPrompt}\n\n${modeInstructions[mode]}` },
+    { role: 'system', content: `${baseSystemPrompt}${replyLanguage[locale]}\n\n${modeInstructions[mode]}` },
     { role: 'user', content: describeContext(context) },
   ]);
 }
 
-export function chatAboutResult(context: AIResultContext, messages: ChatMessage[]) {
+export function chatAboutResult(context: AIResultContext, messages: ChatMessage[], locale: Locale) {
   return callGroq([
-    { role: 'system', content: `${baseSystemPrompt}\n\nYou are answering follow-up questions about this result:\n${describeContext(context)}` },
+    { role: 'system', content: `${baseSystemPrompt}${replyLanguage[locale]}\n\nYou are answering follow-up questions about this result:\n${describeContext(context)}` },
     ...messages,
   ]);
 }

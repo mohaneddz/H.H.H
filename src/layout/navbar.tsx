@@ -9,6 +9,8 @@ import { Logo } from '@/components/common/logo';
 import { ThemeToggle } from '@/components/common/themeToggle';
 import { LanguageSwitcher } from '@/components/common/languageSwitcher';
 import { useLocale } from '@/i18n/useLocale';
+import { Search } from 'lucide-react';
+import { openSearchEvent } from '@/components/common/commandPalette';
 
 function ProfileChip({ compact = false }: { compact?: boolean }) {
   const { profile, hasProfile, displayName } = useProfile();
@@ -26,7 +28,7 @@ function ProfileChip({ compact = false }: { compact?: boolean }) {
 }
 
 export function Navbar() {
-  const { t } = useLocale();
+  const { t, tx } = useLocale();
 
   return (
     <header className='sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-background)]/85 backdrop-blur'>
@@ -40,6 +42,15 @@ export function Navbar() {
           ))}
         </nav>
         <div className='flex items-center gap-2'>
+          <button
+            type='button'
+            onClick={() => window.dispatchEvent(new Event(openSearchEvent))}
+            aria-label={tx('Search')}
+            title={`${tx('Search')} (Ctrl+K)`}
+            className='inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-soft)]'
+          >
+            <Search size={16} />
+          </button>
           <LanguageSwitcher />
           <ThemeToggle />
           <span className='hidden xl:inline-flex'>

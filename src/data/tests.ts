@@ -1,4 +1,3 @@
-import type { TestCategory } from '@/types/common';
 import type { ChoiceOption, ScoringDomain, TestDefinition, TestQuestion } from '@/types/test';
 import { reflectionTestsData } from '@/data/reflectionTests';
 

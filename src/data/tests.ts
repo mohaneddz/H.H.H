@@ -78,6 +78,36 @@ const rosenbergChoices: ChoiceOption[] = [
   { value: 'strongly-disagree', label: 'Strongly disagree', score: 0 },
 ];
 
+const k10Choices: ChoiceOption[] = [
+  { value: 'all', label: 'All of the time', score: 5 },
+  { value: 'most', label: 'Most of the time', score: 4 },
+  { value: 'some', label: 'Some of the time', score: 3 },
+  { value: 'little', label: 'A little of the time', score: 2 },
+  { value: 'none', label: 'None of the time', score: 1 },
+];
+
+/** Kessler scores the six-item form from 0; the ten-item bands below count from 1. */
+const k6Choices: ChoiceOption[] = k10Choices.map((choice) => ({ ...choice, score: (choice.score ?? 0) - 1 }));
+
+const k10Prompts = [
+  '…tired out for no good reason?',
+  '…nervous?',
+  '…so nervous that nothing could calm you down?',
+  '…hopeless?',
+  '…restless or fidgety?',
+  '…so restless that you could not sit still?',
+  '…depressed?',
+  '…so depressed that nothing could cheer you up?',
+  '…that everything was an effort?',
+  '…worthless?',
+];
+
+const k6Prompts = [1, 3, 4, 7, 8, 9].map((index) => k10Prompts[index]);
+
+function kesslerQuestions(prefix: string, prompts: string[], choices: ChoiceOption[]): TestQuestion[] {
+  return prompts.map((prompt, index) => ({ id: `${prefix}-q${index + 1}`, prompt, type: 'frequency', choices, required: true }));
+}
+
 function makeFrequencyQuestions(prefix: string, prompts: string[]): TestQuestion[] {
   return prompts.map((prompt, index) => ({
     id: `${prefix}-q${index + 1}`,
@@ -1056,6 +1086,65 @@ export const testsData: TestDefinition[] = [
       { id: 'rse-q9', prompt: 'All in all, I am inclined to feel that I am a failure.', type: 'single-choice', choices: rosenbergChoices, reverseScored: true, required: true },
       { id: 'rse-q10', prompt: 'I take a positive attitude toward myself.', type: 'single-choice', choices: rosenbergChoices, required: true },
     ],
+  },
+  {
+    id: 'k10',
+    slug: 'kessler-distress-scale-k10',
+    title: 'Kessler Distress Scale (K10)',
+    description: '10-item measure of general psychological distress (past 30 days).',
+    category: 'Emotions',
+    estimatedMinutes: 4,
+    depth: 'quick',
+    tone: 'serious',
+    status: 'active',
+    riskLevel: 'medium',
+    tags: ['open', 'clinical-screener', 'distress', 'variant-default'],
+    sourceUrl: 'https://rckessler.scholars.harvard.edu/k10-and-k6-scales',
+    licenseNote: 'K10 and K6 © Ronald C. Kessler, PhD. Free to use with citation.',
+    variantGroup: 'kessler',
+    variantKey: '10',
+    scoring: {
+      model: 'sum-with-severity',
+      higherIs: 'worse',
+      minScore: 10,
+      maxScore: 50,
+      // The groupings the Australian Bureau of Statistics reports.
+      cutoffBands: [
+        { label: 'Low distress', min: 10, max: 15, description: 'little or no psychological distress over the past 30 days' },
+        { label: 'Moderate distress', min: 16, max: 21, description: 'a moderate level of distress over the past 30 days' },
+        { label: 'High distress', min: 22, max: 29, description: 'a high level of distress; a conversation with a doctor or therapist is worth considering' },
+        { label: 'Very high distress', min: 30, max: 50, description: 'a very high level of distress, which may indicate a need for professional help' },
+      ],
+    },
+    questions: kesslerQuestions('k10', k10Prompts, k10Choices),
+  },
+  {
+    id: 'k6',
+    slug: 'kessler-distress-scale-k6',
+    title: 'Kessler Distress Scale (K6)',
+    description: '6-item short form of the K10 (past 30 days).',
+    category: 'Emotions',
+    estimatedMinutes: 2,
+    depth: 'quick',
+    tone: 'serious',
+    status: 'active',
+    riskLevel: 'medium',
+    tags: ['open', 'clinical-screener', 'distress'],
+    sourceUrl: 'https://rckessler.scholars.harvard.edu/k10-and-k6-scales',
+    licenseNote: 'K10 and K6 © Ronald C. Kessler, PhD. Free to use with citation.',
+    variantGroup: 'kessler',
+    variantKey: '6',
+    scoring: {
+      model: 'sum-with-severity',
+      higherIs: 'worse',
+      minScore: 0,
+      maxScore: 24,
+      cutoffBands: [
+        { label: 'Below the K6 cut point', min: 0, max: 12, description: 'below the level Kessler’s calibration links to serious mental illness' },
+        { label: 'At or above the K6 cut point', min: 13, max: 24, description: 'a level of distress Kessler’s calibration links to serious mental illness; please consider talking to a professional' },
+      ],
+    },
+    questions: kesslerQuestions('k6', k6Prompts, k6Choices),
   },
   {
     id: 'who-5',

@@ -224,3 +224,33 @@ describe('SWLS', () => {
     expect(breakdown.normalizedScore).toBe(0);
   });
 });
+
+describe('Kessler K10', () => {
+  it.each([
+    [fill(10, 1), 10, 'Low distress'],
+    [[2, 2, 2, 2, 2, 1, 1, 1, 1, 1], 15, 'Low distress'],
+    [[2, 2, 2, 2, 2, 2, 1, 1, 1, 1], 16, 'Moderate distress'],
+    [[3, 2, 2, 2, 2, 2, 2, 2, 2, 2], 21, 'Moderate distress'],
+    [[3, 3, 2, 2, 2, 2, 2, 2, 2, 2], 22, 'High distress'],
+    [[3, 3, 3, 3, 3, 3, 3, 3, 3, 2], 29, 'High distress'],
+    [fill(10, 3), 30, 'Very high distress'],
+    [fill(10, 5), 50, 'Very high distress'],
+  ])('scores %j as %i (%s)', (scores, total, label) => {
+    const { breakdown } = run('kessler-distress-scale-k10', scores);
+    expect(breakdown.totalScore).toBe(total);
+    expect(breakdown.band?.label).toBe(label);
+  });
+});
+
+describe('Kessler K6', () => {
+  it.each([
+    [fill(6, 0), 0, 'Below the K6 cut point'],
+    [fill(6, 2), 12, 'Below the K6 cut point'],
+    [[3, 2, 2, 2, 2, 2], 13, 'At or above the K6 cut point'],
+    [fill(6, 4), 24, 'At or above the K6 cut point'],
+  ])('scores %j as %i (%s)', (scores, total, label) => {
+    const { breakdown } = run('kessler-distress-scale-k6', scores);
+    expect(breakdown.totalScore).toBe(total);
+    expect(breakdown.band?.label).toBe(label);
+  });
+});

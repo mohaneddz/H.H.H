@@ -14,6 +14,10 @@ import type { Locale } from '@/i18n/messages';
  *   form's skip and tick-the-box directions are left out because the app asks every question.
  * - IPIP-NEO-120 French: see ipipNeo120French.ts. That file has no answer scale, so the app's labels are used.
  *
+ * - K10 and K6: rckessler.scholars.harvard.edu, free to use with citation, translations "posted for
+ *   unrestricted use". French exists for the K6 only (Mapi Institute); Arabic for both. Circle-the-number
+ *   directions are left out.
+ *
  * Oddities in the published files, kept as printed (a native reader should look at them):
  * - GAD Arabic, item 1, says "anger" where the English says "nervous".
  * - AUDIT Arabic, question 6, prints "الشراع" (sail) where "الشروع" (to start) is meant.
@@ -253,6 +257,68 @@ const ipipNeo120: OfficialQuestionnaire = {
   translations: { fr: { prompts: ipipNeo120French } },
 };
 
+const kesslerCitation = 'Kessler et al. (2003), Archives of General Psychiatry, 60(2), 184–189.';
+const kesslerCredit: Record<Locale, string> = {
+  en: `© Ronald C. Kessler, PhD. All rights reserved. ${kesslerCitation}`,
+  fr: `© Ronald C. Kessler, PhD. Tous droits réservés. Version française : Mapi Institute. ${kesslerCitation}`,
+  ar: `© Ronald C. Kessler, PhD. All rights reserved. ${kesslerCitation}`,
+};
+
+const kesslerEnglishOpening = 'The following questions ask about how you have been feeling during the past 30 days.';
+
+/** Lowest score first: "none of the time" up to "all of the time". */
+const kesslerArabicChoices = ['أبداً', 'نادراً', 'قليلاً', 'غالباً', 'دائماً'];
+const k10ArabicPrompts = [
+  '…متعب(ة) دون سبب حقيقي؟',
+  '…متوتّر(ة)؟',
+  '…شديد(ة) التوتّر لدرجة أنه لم يعد أي شيء يهدؤك؟',
+  '…يائس(ة)؟',
+  '…متململ (ة) أو حائص (ة)؟',
+  '…كثير(ة) الحوصة/التململ لدرجة أنك عاجز(ة) عن الجلوس؟',
+  '…مكتئب(ة)؟',
+  '…شديد(ة) الإكتئاب لدرجة أنه لم يعد أي شيء يفرحك؟',
+  '…تتطلب مجهوداً للقيام بأي شيء ؟',
+  '…لا قيمة لك؟',
+];
+const kesslerArabicOpening = 'الهدف من الأسئلة التالية هو معرفة شعورك خلال الأيّام الثلاثين الماضية.';
+
+const k10: OfficialQuestionnaire = {
+  englishInstructions: `${kesslerEnglishOpening} During that month, how often did you feel…`,
+  credit: kesslerCredit,
+  translations: {
+    ar: {
+      instructions: `${kesslerArabicOpening} خلال الشهر السابق، كم غالباً كنت تشعر بأنك...`,
+      prompts: k10ArabicPrompts,
+      choices: kesslerArabicChoices,
+    },
+  },
+};
+
+const k6: OfficialQuestionnaire = {
+  englishInstructions: `${kesslerEnglishOpening} During the past 30 days, about how often did you feel…`,
+  credit: kesslerCredit,
+  translations: {
+    fr: {
+      instructions:
+        'Les questions suivantes portent sur la façon dont vous vous êtes senti(e) au cours des 30 derniers jours. Au cours des 30 derniers jours, combien de fois avez-vous eu le sentiment...',
+      prompts: [
+        "…d'être nerveux/nerveuse ?",
+        "…d'être désespéré(e) ?",
+        "…d'être agité(e) ou incapable de tenir en place ?",
+        "…d'être tellement déprimé(e) que rien ne pouvait vous remonter le moral ?",
+        '…que tout vous demandait un effort ?',
+        "…de n'être bon(ne) à rien ?",
+      ],
+      choices: ['Jamais', 'Rarement', 'Quelquefois', 'La plupart du temps', 'Tout le temps'],
+    },
+    ar: {
+      instructions: `${kesslerArabicOpening} خلال الأيّام الثلاثين الماضية، كم غالباً كنت تشعر بأنك...`,
+      prompts: [1, 3, 4, 7, 8, 9].map((index) => k10ArabicPrompts[index]),
+      choices: kesslerArabicChoices,
+    },
+  },
+};
+
 /** Keyed by test id. */
 export const officialQuestionnaires: Record<string, OfficialQuestionnaire> = {
   'phq-9': phqFamily(phqPrompts, 9, phqStems),
@@ -265,4 +331,6 @@ export const officialQuestionnaires: Record<string, OfficialQuestionnaire> = {
   audit: auditFamily(10),
   'audit-c': auditFamily(3),
   'ipip-neo-120': ipipNeo120,
+  k10,
+  k6,
 };

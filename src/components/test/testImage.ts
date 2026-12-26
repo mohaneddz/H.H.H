@@ -18,6 +18,8 @@ export function imageForTest(slug: string): string {
     'c-ssrs': 'c-ssrs-columbia-suicide-severity-rating-scale',
     mdq: 'mdq-mood-disorder-questionnaire',
     'audit-c': 'audit',
+    'kessler-distress-scale-k10': 'pss-perceived-stress-scale',
+    'kessler-distress-scale-k6': 'pss-perceived-stress-scale',
     'satisfaction-with-life-scale': 'who-5-well-being-index',
   };
 

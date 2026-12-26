@@ -32,6 +32,16 @@ describe('official questionnaire wording', () => {
     expect(short.instructions).toBeUndefined();
   });
 
+  it('keeps Kessler wording to the languages it was published in', () => {
+    const french = (text: string) => translate('fr', text);
+    expect(localizeQuestions(find('k10'), 'fr', french).language).toBe('en');
+    const k6 = localizeQuestions(find('k6'), 'fr', french);
+    expect(k6.questions[0].choices![0]).toMatchObject({ value: 'all', label: 'Tout le temps' });
+    const k10 = localizeQuestions(find('k10'), 'ar', ar);
+    expect(k10.questions.at(-1)!.prompt).toBe('…لا قيمة لك؟');
+    expect(k10.questions[0].choices!.at(-1)).toMatchObject({ value: 'none', label: 'أبداً' });
+  });
+
   it('uses the app answer scale where the publication has none', () => {
     const neo = localizeQuestions(find('ipip-neo-120'), 'fr', (text) => translate('fr', text));
     expect(neo.language).toBe('fr');

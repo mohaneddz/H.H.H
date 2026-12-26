@@ -5,6 +5,7 @@ const routes = [
   '/', '/tests', '/results', '/ai-interpreter', '/check-in', '/dashboard', '/reflection-tools', '/collections', '/learn',
   '/learn/stress-is-a-signal', '/saved-thoughts', '/profile', '/privacy', '/about', '/safety-plan', '/report',
   '/tests/phq-9', '/tests/c-ssrs', '/tests/ipip-big-five-50', '/tests/attachment-style-test',
+  '/tests/kessler-distress-scale-k10', '/tests/kessler-distress-scale-k6', '/tests/asrs-adhd-screener', '/tests/audit',
   '/reflection-tools/emotion-wheel', '/reflection-tools/values-sorter', '/reflection-tools/decision-helper',
   '/reflection-tools/overthinking-unpacker', '/reflection-tools/why-feel-this', '/reflection-tools/conflict-reflection',
   '/reflection-tools/habit-loop-analyzer', '/reflection-tools/energy-drain-finder', '/reflection-tools/inkblot-reflection',

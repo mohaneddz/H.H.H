@@ -17,6 +17,8 @@ import type { Locale } from '@/i18n/messages';
  * - K10 and K6: rckessler.scholars.harvard.edu, free to use with citation, translations "posted for
  *   unrestricted use". French exists for the K6 only (Mapi Institute); Arabic for both. Circle-the-number
  *   directions are left out.
+ * - ASRS v1.1 screener: nyulangone.org/files/adhd-screener.pdf, free with attribution, no changes allowed.
+ *   NYU offers French and Arabic files only as downloads from its licensing site, so none is included yet.
  *
  * Oddities in the published files, kept as printed (a native reader should look at them):
  * - GAD Arabic, item 1, says "anger" where the English says "nervous".
@@ -319,6 +321,14 @@ const k6: OfficialQuestionnaire = {
   },
 };
 
+const asrsCredit = 'ASRS-V1.1 Screener, © 2023 New York University and President and Fellows of Harvard College. All rights reserved.';
+
+const asrs: OfficialQuestionnaire = {
+  englishInstructions: 'Check the box that best describes how you have felt and conducted yourself over the past 6 months.',
+  credit: { en: asrsCredit, fr: asrsCredit, ar: asrsCredit },
+  translations: {},
+};
+
 /** Keyed by test id. */
 export const officialQuestionnaires: Record<string, OfficialQuestionnaire> = {
   'phq-9': phqFamily(phqPrompts, 9, phqStems),
@@ -333,4 +343,5 @@ export const officialQuestionnaires: Record<string, OfficialQuestionnaire> = {
   'ipip-neo-120': ipipNeo120,
   k10,
   k6,
+  'asrs-6': asrs,
 };

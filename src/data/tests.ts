@@ -104,6 +104,28 @@ const k10Prompts = [
 
 const k6Prompts = [1, 3, 4, 7, 8, 9].map((index) => k10Prompts[index]);
 
+/** The screener counts an answer when it falls in the shaded boxes, which start earlier for items 1 to 3. */
+function asrsChoices(countsFrom: 'sometimes' | 'often'): ChoiceOption[] {
+  const answers = [
+    ['never', 'Never'],
+    ['rarely', 'Rarely'],
+    ['sometimes', 'Sometimes'],
+    ['often', 'Often'],
+    ['very-often', 'Very Often'],
+  ];
+  const first = answers.findIndex(([value]) => value === countsFrom);
+  return answers.map(([value, label], index) => ({ value, label, score: index >= first ? 1 : 0 }));
+}
+
+const asrsPrompts = [
+  'How often do you have trouble wrapping up the final details of a project, once the challenging parts have been done?',
+  'How often do you have difficulty getting things in order when you have to do a task that requires organization?',
+  'How often do you have problems remembering appointments or obligations?',
+  'When you have a task that requires a lot of thought, how often do you avoid or delay getting started?',
+  'How often do you fidget or squirm with your hands or feet when you have to sit down for a long time?',
+  'How often do you feel overly active and compelled to do things, like you were driven by a motor?',
+];
+
 function kesslerQuestions(prefix: string, prompts: string[], choices: ChoiceOption[]): TestQuestion[] {
   return prompts.map((prompt, index) => ({ id: `${prefix}-q${index + 1}`, prompt, type: 'frequency', choices, required: true }));
 }
@@ -1145,6 +1167,39 @@ export const testsData: TestDefinition[] = [
       ],
     },
     questions: kesslerQuestions('k6', k6Prompts, k6Choices),
+  },
+  {
+    id: 'asrs-6',
+    slug: 'asrs-adhd-screener',
+    title: 'ASRS v1.1 ADHD Screener',
+    description: '6-item adult ADHD symptom screener (past 6 months).',
+    category: 'Habits & discipline',
+    estimatedMinutes: 3,
+    depth: 'quick',
+    tone: 'reflective',
+    status: 'active',
+    riskLevel: 'low',
+    tags: ['open', 'clinical-screener', 'attention'],
+    sourceUrl: 'https://license.tov.med.nyu.edu/product/asrs6Qscreener',
+    licenseNote: '© New York University and President and Fellows of Harvard College. Free to use with attribution.',
+    scoring: {
+      model: 'sum-with-severity',
+      higherIs: 'worse',
+      minScore: 0,
+      maxScore: 6,
+      cutoffBands: [
+        { label: 'Below the ADHD screening threshold', min: 0, max: 3, description: 'fewer than four answers fall in the range the screener counts' },
+        { label: 'Consistent with adult ADHD symptoms', min: 4, max: 6, description: 'four or more answers fall in the range the screener counts, which may be consistent with adult ADHD; only a clinical evaluation can tell' },
+      ],
+      notes: 'The score is the number of answers in the shaded boxes of the published form.',
+    },
+    questions: asrsPrompts.map((prompt, index) => ({
+      id: `asrs-q${index + 1}`,
+      prompt,
+      type: 'frequency' as const,
+      choices: asrsChoices(index < 3 ? 'sometimes' : 'often'),
+      required: true,
+    })),
   },
   {
     id: 'who-5',

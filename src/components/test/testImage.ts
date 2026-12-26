@@ -20,6 +20,7 @@ export function imageForTest(slug: string): string {
     'audit-c': 'audit',
     'kessler-distress-scale-k10': 'pss-perceived-stress-scale',
     'kessler-distress-scale-k6': 'pss-perceived-stress-scale',
+    'asrs-adhd-screener': 'thinking-style-test',
     'satisfaction-with-life-scale': 'who-5-well-being-index',
   };
 

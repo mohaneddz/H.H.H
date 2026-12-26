@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Noto_Sans_Arabic, Playfair_Display } from 'next/font/google';
-import './globals.css';
+import { notFound } from 'next/navigation';
+import '../globals.css';
 import { AppProviders } from '@/components/common/appProviders';
 import { siteConfig } from '@/config/site';
+import { isLocale } from '@/i18n/localePath';
+import { locales, rtlLocales } from '@/i18n/messages';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -41,13 +44,22 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export default async function RootLayout({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode;
+  params: Promise<{ lang: string }>;
 }>) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+
   return (
-    <html lang='en' className={`${inter.variable} ${playfair.variable} ${notoArabic.variable}`} data-scroll-behavior='smooth' suppressHydrationWarning>
+    <html lang={lang} dir={rtlLocales.has(lang) ? 'rtl' : 'ltr'} className={`${inter.variable} ${playfair.variable} ${notoArabic.variable}`} data-scroll-behavior='smooth' suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

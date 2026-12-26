@@ -28,6 +28,24 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
+  // Pages live under /[lang]. Plain addresses are the English ones; /fr and /ar are real routes.
+  async redirects() {
+    return [
+      { source: '/en', destination: '/', permanent: true },
+      { source: '/en/:path*', destination: '/:path*', permanent: true },
+    ];
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      // After the filesystem, so icons, the manifest, the service worker and the API are served as they are.
+      afterFiles: [
+        { source: '/', destination: '/en' },
+        { source: '/:path((?!(?:fr|ar|en|api|_next)(?:/|$)).*)', destination: '/en/:path' },
+      ],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

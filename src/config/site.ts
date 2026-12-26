@@ -1,9 +1,14 @@
 import { routes } from '@/config/routes';
 import type { MessageKey } from '@/i18n/messages';
 
+// Previews, the sitemap and robots.txt need the public address. Vercel supplies the production domain
+// when NEXT_PUBLIC_APP_URL is not set.
+const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const publicUrl = process.env.NEXT_PUBLIC_APP_URL || (vercelDomain ? `https://${vercelDomain}` : 'http://localhost:27384');
+
 export const siteConfig = {
   name: 'Happy Healthy Human',
-  url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:27384',
+  url: publicUrl.replace(/\/+$/, ''),
   title: 'Happy Healthy Human | Self-reflection tools',
   description:
     'Self-reflection tools, not diagnosis. Understand patterns and grow intentionally.',

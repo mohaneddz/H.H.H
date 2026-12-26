@@ -1,3 +1,4 @@
+import { ipipNeo120French } from '@/data/ipipNeo120French';
 import type { Locale } from '@/i18n/messages';
 
 /**
@@ -11,6 +12,7 @@ import type { Locale } from '@/i18n/messages';
  * - AUDIT French and Arabic: auditscreen.org/translations. WHO allows the AUDIT to be reproduced and
  *   translated for non-commercial use (WHO/MSD/MSB/01.6a). AUDIT-C is its first three questions. The paper
  *   form's skip and tick-the-box directions are left out because the app asks every question.
+ * - IPIP-NEO-120 French: see ipipNeo120French.ts. That file has no answer scale, so the app's labels are used.
  *
  * Oddities in the published files, kept as printed (a native reader should look at them):
  * - GAD Arabic, item 1, says "anger" where the English says "nervous".
@@ -242,6 +244,15 @@ function auditFamily(count: number): OfficialQuestionnaire {
   return { credit: auditCredit, translations: { fr: wording('fr'), ar: wording('ar') } };
 }
 
+const ipipNeo120: OfficialQuestionnaire = {
+  credit: {
+    en: 'IPIP-NEO-120 (Johnson, 2014), items from the International Personality Item Pool, public domain.',
+    fr: 'Items de l’International Personality Item Pool (domaine public). Version française : Thiry et Piolti (2023), d’après la traduction de Gravel.',
+    ar: 'IPIP-NEO-120 (Johnson, 2014), items from the International Personality Item Pool, public domain.',
+  },
+  translations: { fr: { prompts: ipipNeo120French } },
+};
+
 /** Keyed by test id. */
 export const officialQuestionnaires: Record<string, OfficialQuestionnaire> = {
   'phq-9': phqFamily(phqPrompts, 9, phqStems),
@@ -253,4 +264,5 @@ export const officialQuestionnaires: Record<string, OfficialQuestionnaire> = {
   'who-5': who5,
   audit: auditFamily(10),
   'audit-c': auditFamily(3),
+  'ipip-neo-120': ipipNeo120,
 };

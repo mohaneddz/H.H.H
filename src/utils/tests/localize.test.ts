@@ -32,6 +32,15 @@ describe('official questionnaire wording', () => {
     expect(short.instructions).toBeUndefined();
   });
 
+  it('uses the app answer scale where the publication has none', () => {
+    const neo = localizeQuestions(find('ipip-neo-120'), 'fr', (text) => translate('fr', text));
+    expect(neo.language).toBe('fr');
+    expect(neo.questions[0].prompt).toBe("Je m'inquiète à propos de choses.");
+    expect(neo.questions[0].choices![0].label).toBe('Pas du tout d’accord');
+    expect(neo.questions.at(-1)!.prompt).toBe("J'agis sans réfléchir");
+    expect(localizeQuestions(find('ipip-neo-120'), 'ar', ar).language).toBe('en');
+  });
+
   it('matches labels to scores even when the test lists the highest answer first', () => {
     const who5 = localizeQuestions(find('who-5'), 'fr', (text) => translate('fr', text));
     expect(who5.questions[0].choices![0]).toMatchObject({ value: 'all', label: 'Tout le temps' });

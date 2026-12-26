@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Card } from '@/components/ui/card';

@@ -1,5 +1,5 @@
 /* Offline support. Pages: network first, falling back to the last copy. Build assets: cache first. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 
@@ -71,6 +71,9 @@ self.addEventListener('fetch', (event) => {
   // Client-side navigations fetch RSC payloads for the same path; only full documents are cached.
   if (request.mode !== 'navigate') return;
 
+  // A French or Arabic address can fall back to the English copy: the app translates it on screen.
+  const plain = url.pathname.replace(/^\/(?:fr|ar)(?=\/|$)/, '') || '/';
+
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -80,6 +83,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(async () => (await caches.match(url.pathname)) || (await caches.match('/')) || Response.error()),
+      .catch(async () => (await caches.match(url.pathname)) || (await caches.match(plain)) || (await caches.match('/')) || Response.error()),
   );
 });

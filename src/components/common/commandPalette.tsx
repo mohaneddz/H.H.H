@@ -1,8 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
+import { useLocalePush } from '@/components/common/localeLink';
 import { routes } from '@/config/routes';
 import { learnData } from '@/data/learn';
 import { reflectionToolsData } from '@/data/reflectionTools';
@@ -27,7 +27,7 @@ const pages = [
 
 export function CommandPalette() {
   const { tx } = useLocale();
-  const router = useRouter();
+  const push = useLocalePush();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -69,7 +69,7 @@ export function CommandPalette() {
   const go = (entry: SearchEntry | undefined) => {
     if (!entry) return;
     dialogRef.current?.close();
-    router.push(entry.href);
+    push(entry.href);
   };
 
   return (

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import { ArrowRight } from 'lucide-react';
 import { EmptyState } from '@/components/common/emptyState';
 import { CheckInLinksCard, MoodCalendarCard } from '@/components/dashboard/insightsCard';

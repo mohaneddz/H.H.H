@@ -1,7 +1,7 @@
 'use client';
 
 import { createId } from '@/utils/id';
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import { ArrowRight, BookmarkCheck, BookmarkPlus, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { testsData } from '@/data/tests';

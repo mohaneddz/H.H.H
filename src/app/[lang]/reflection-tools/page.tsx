@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import { ArrowRight, Clock } from 'lucide-react';
 import { AppShell } from '@/components/common/appShell';
 import { Card } from '@/components/ui/card';

@@ -64,12 +64,12 @@ export default async function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{var d=document.documentElement;var t=localStorage.getItem('happy-healthy-human-theme');d.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var l=localStorage.getItem('happy-healthy-human.locale');if(l==='fr'||l==='ar'){d.lang=l;d.dir=l==='ar'?'rtl':'ltr';}}catch(e){}})();",
+              "(function(){try{var d=document.documentElement;var t=localStorage.getItem('happy-healthy-human-theme');d.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var p=location.pathname.split('/')[1];var l=p==='fr'||p==='ar'?p:localStorage.getItem('happy-healthy-human.locale');if(l==='fr'||l==='ar'){d.lang=l;d.dir=l==='ar'?'rtl':'ltr';}}catch(e){}})();",
           }}
         />
       </head>
       <body>
-        <AppProviders>{children}</AppProviders>
+        <AppProviders locale={lang}>{children}</AppProviders>
       </body>
     </html>
   );

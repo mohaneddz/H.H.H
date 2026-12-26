@@ -1,9 +1,10 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import { usePathname } from 'next/navigation';
 import { BookOpen, Home, ListChecks, Sparkles, UserRound, type LucideIcon } from 'lucide-react';
 import { siteConfig } from '@/config/site';
+import { splitLocalePath } from '@/i18n/localePath';
 import { cn } from '@/utils/cn';
 import { useLocale } from '@/i18n/useLocale';
 
@@ -16,7 +17,7 @@ const icons: Record<string, LucideIcon> = {
 };
 
 export function MobileNav() {
-  const pathname = usePathname();
+  const { path: pathname } = splitLocalePath(usePathname());
   const { t } = useLocale();
 
   return (

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import { AppShell } from '@/components/common/appShell';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';

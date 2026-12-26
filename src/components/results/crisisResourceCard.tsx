@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import { TriangleAlert } from 'lucide-react';
 import { routes } from '@/config/routes';
 import { useLocale } from '@/i18n/useLocale';

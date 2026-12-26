@@ -135,13 +135,15 @@ describe('dictionary', () => {
     expect(missing(said).filter((value) => !known.has(value.toLowerCase()))).toEqual([]);
   });
 
-  it('has French and Arabic for every browser tab title', () => {
+  it('has French and Arabic for every tab title and search description', () => {
     const files = readdirSync('src/app', { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('page.tsx'));
-    const titles = files.flatMap((file) =>
-      [...readFileSync(join('src/app', file), 'utf8').matchAll(/metadata: Metadata = \{\s*title: '([^']+)'/g)].map((match) => match[1]),
+    const fields = files.flatMap((file) =>
+      [...readFileSync(join('src/app', file), 'utf8').matchAll(/pageMetadata\([^{]*\{([^}]*)\}/g)].flatMap((call) =>
+        [...call[1].matchAll(/(?:title|description): '([^']+)'/g)].map((match) => match[1]),
+      ),
     );
-    expect(titles.length).toBeGreaterThan(10);
-    expect(missing([...titles, siteConfig.title])).toEqual([]);
+    expect(fields.length).toBeGreaterThan(15);
+    expect(missing([...fields, siteConfig.title, siteConfig.description])).toEqual([]);
   });
 
   it('keeps the same placeholders in every language', () => {

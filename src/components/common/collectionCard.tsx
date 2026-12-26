@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import { Card } from '@/components/ui/card';
 import { routes } from '@/config/routes';
 import { reflectionToolsData } from '@/data/reflectionTools';

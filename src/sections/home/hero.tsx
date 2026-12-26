@@ -3,7 +3,7 @@
 import { Section } from '@/components/common/section';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import { routes } from '@/config/routes';
 import { LatestResultTile } from '@/sections/home/latestResultTile';
 import { T } from '@/i18n/translated';

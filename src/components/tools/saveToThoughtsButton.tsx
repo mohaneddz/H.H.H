@@ -2,7 +2,7 @@
 
 import { createId } from '@/utils/id';
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import { BookmarkCheck, BookmarkPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/config/routes';

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import Image from 'next/image';
 import { cn } from '@/utils/cn';
 import { useLocale } from '@/i18n/useLocale';

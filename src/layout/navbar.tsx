@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import { siteConfig } from '@/config/site';
 import { routes } from '@/config/routes';
 import { useProfile } from '@/hooks/useProfile';

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import { routes } from '@/config/routes';
 import { usePersonalData } from '@/hooks/usePersonalData';
 import { formatShortDate } from '@/utils/formatting';

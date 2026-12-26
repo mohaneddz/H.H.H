@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/common/localeLink';
 import { Card } from '@/components/ui/card';
 import { LineChart } from '@/components/charts/lineChart';
 import { routes } from '@/config/routes';

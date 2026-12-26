@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ShieldAlert, TriangleAlert } from 'lucide-react';
+import { useLocalePush } from '@/components/common/localeLink';
 import { QuestionCard } from '@/components/test/questionCard';
 import { ChoiceList } from '@/components/test/choiceList';
 import { NumericScaleQuestion } from '@/components/test/numericScaleQuestion';
@@ -129,6 +130,7 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
   const shown = (question: TestQuestion) => wording.questions.find((item) => item.id === question.id) ?? question;
   const contentProps = { lang: wording.language, dir: wording.language === 'ar' ? 'rtl' : 'ltr' } as const;
   const router = useRouter();
+  const push = useLocalePush();
   const { drafts, isReady, saveDraft, clearDraft, saveResult } = usePersonalData();
   const draft = useMemo(() => drafts.find((item) => item.slug === test.slug), [drafts, test.slug]);
   const hasRestoredDraftRef = useRef(false);
@@ -250,7 +252,7 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
     };
     saveResult(result);
     clearDraft(test.slug);
-    router.push(routes.result(result.id));
+    push(routes.result(result.id));
   };
 
   const goBack = () => {
@@ -259,7 +261,7 @@ export function TestRunnerPage({ test }: { test: TestDefinition }) {
       return;
     }
 
-    router.push(routes.tests);
+    push(routes.tests);
   };
 
   if (!current) {

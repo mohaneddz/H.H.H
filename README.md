@@ -16,7 +16,8 @@ This is an informational, non-clinical reflection tool. It does not diagnose, tr
 - **Screener catalog** — real, freely available clinical-style instruments:
   - Depression: PHQ-9, PHQ-8, PHQ-2
   - Anxiety: GAD-7, GAD-2
-  - Stress & mood: DASS-21, DASS-42, PSS-10, WHO-5 Well-Being Index
+  - Stress & mood: DASS-21, DASS-42, PSS-10, WHO-5 Well-Being Index, Kessler K10 and K6 distress scales
+  - Attention: ASRS v1.1 adult ADHD screener (six questions)
   - Self-esteem: Rosenberg Self-Esteem Scale
   - Substance use: AUDIT, AUDIT-C
   - Trauma & risk: PCL-5 (PTSD Checklist), C-SSRS (Columbia Suicide Severity Rating Scale), MDQ (Mood Disorder Questionnaire)
@@ -35,11 +36,36 @@ This is an informational, non-clinical reflection tool. It does not diagnose, tr
 - **Saved thoughts** — hand-written notes plus saved takeaways from results, tools and AI, with search, source filters and delete.
 - **Collections & learn library** — guided paths, and ten full articles at `/learn/[id]` that link straight to the relevant tests and tools.
 - **Crisis support** — a private, printable safety plan at `/safety-plan`, plus crisis lines for the visitor's country (US, Canada, UK, Ireland, France, Algeria, Morocco, Tunisia), with findahelpline.com elsewhere. US to France numbers were checked on each service's own site; the Algeria, Morocco and Tunisia numbers come from UK government travel advice and should be confirmed locally.
-- **English, French and Arabic** — the whole interface, the reflection tools, the 15 original tests and the articles, with right-to-left layout and an Arabic font. PHQ-9/8/2 and GAD-7/2 use their official French (France) and Arabic (Tunisia) versions from phqscreeners.com, SWLS the authors' French and Arabic files, and WHO-5 the French version published by WHO (CC BY-NC-SA 3.0, non-commercial). Other published questionnaires stay in English. Browser tab titles follow the language; link previews are English. A test fails if any string lacks a translation.
+- **English, French and Arabic** — the whole interface, the reflection tools, the 15 original tests and the articles, with right-to-left layout and an Arabic font. French and Arabic pages have their own `/fr` and `/ar` addresses, so link previews and search descriptions are in the right language. Published questionnaires use their published wording or stay in English ([which is which](#questionnaire-translations)). A test fails if any app string lacks a translation.
 - **Summary report** — a printable overview of results and check-ins to take to an appointment.
 - **Search** — Ctrl+K across tests, tools, articles and pages.
 - **Works offline** — installable, with a service worker that keeps the main screens (including the safety plan) available without a connection.
 - **Light/dark theme** that follows the system until you choose.
+
+### Questionnaire translations
+
+Published questionnaires are never machine-translated, because scores are only comparable with the published wording. Each source is recorded in [`officialTranslations.ts`](src/data/officialTranslations.ts).
+
+| Questionnaire | French | Arabic | Source and terms |
+|---|---|---|---|
+| PHQ-9/8/2, GAD-7/2 | Yes | Yes (Tunisia) | [phqscreeners.com](https://www.phqscreeners.com/select-screener), no permission needed |
+| Satisfaction With Life Scale | Yes | Yes | [the authors' lab](https://labs.psychology.illinois.edu/~ediener/SWLS.html), free with credit |
+| WHO-5 | Yes | No | WHO, CC BY-NC-SA 3.0 |
+| AUDIT, AUDIT-C | Yes | Yes | [auditscreen.org](https://auditscreen.org/translations/), WHO allows non-commercial reproduction |
+| IPIP-NEO-120 | Yes (items; answer labels are the app's) | No | [IPIP](https://ipip.ori.org/newItemTranslations.htm), public domain |
+| Kessler K6 | Yes | Yes | [Kessler](https://rckessler.scholars.harvard.edu/k10-and-k6-scales), free with citation |
+| Kessler K10 | No | Yes | same |
+
+These stay in English:
+
+- **ASRS v1.1:** NYU publishes French and Arabic files only as downloads on [its licensing site](https://license.tov.med.nyu.edu/product/asrs6Qscreener).
+- **DASS:** the authors' translation pages returned a gateway timeout on every attempt.
+- **PCL-5:** the French copy is on a site that forbids reproduction without written permission; the Arabic copy states no reuse terms.
+- **PSS-10:** the lab says translations belong to their translators and need their permission.
+- **Rosenberg:** no French or Arabic translation with stated reuse terms was found.
+- **C-SSRS:** free for community and healthcare settings; whether a public website counts is unclear.
+- **MDQ:** copyrighted.
+- **IPIP Big Five (50 and 100) and the IPIP scale pack:** the published Arabic versions change or swap items, and no matching French version was found.
 
 ### Not (yet) available
 
@@ -88,6 +114,8 @@ Commercial, copyrighted clinical instruments (MMPI, WAIS, MBTI, Rorschach scorin
 - `/privacy` — privacy/data model explanation
 - `/about` — about the project
 
+Every page also exists under `/fr` and `/ar`.
+
 ## Tech stack
 
 - Next.js 16 (App Router)
@@ -102,7 +130,7 @@ Commercial, copyrighted clinical instruments (MMPI, WAIS, MBTI, Rorschach scorin
 
 ## Status
 
-Feature complete and waiting for human review — see [ROADMAP.md](ROADMAP.md). What is left needs a person: confirming the Maghreb emergency numbers, a native read of the French and Arabic text, adding validated translations of the published questionnaires, and licence decisions for the instruments not yet included.
+Live at [thoughts-space.vercel.app](https://thoughts-space.vercel.app). What is left needs a person — see [ROADMAP.md](ROADMAP.md): confirming the Maghreb emergency numbers, a native read of the French and Arabic text, and permissions for the translations and instruments not yet included.
 
 ## Setup
 
@@ -122,7 +150,7 @@ cp .env.example .env
 
 - `GROQ_API_KEY` — required only for AI interpretation
 - `GROQ_MODEL`
-- `NEXT_PUBLIC_APP_URL`
+- `NEXT_PUBLIC_APP_URL` — the public address used by the sitemap and link previews. On Vercel it can be left unset; the production domain is used.
 
 ## Run
 

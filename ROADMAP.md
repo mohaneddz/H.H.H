@@ -131,11 +131,11 @@ Every tool on `/reflection-tools` is currently just a title card. Make each one 
 - ✅ Learn article bodies at `/learn/[id]` with related tests and tools (10 articles)
 - 🚧 More freely usable instruments. Licence checked 2026-11-03:
   - ✅ SWLS — free for non-commercial use with credit; added with its published bands
-  - ⬜ K10, ASRS v1.1 — Harvard NCS pages returned 503 on every attempt; retry
+  - ✅ K10, K6 and ASRS v1.1 — added 2026-12-26 from the authors' own pages
   - ⬜ SCS-SF, UCLA-3 — no licence statement found on the official pages; ask the authors or skip
-  - ⬜ Brief Resilience Scale — not checked yet
+  - ⬜ Brief Resilience Scale — checked 2026-12-26: no statement of terms from the authors or publisher was found
 - ✅ Region-aware crisis resources (D15) — US, Canada, UK, Ireland and France from each service's own site; Algeria, Morocco and Tunisia from UK government travel advice (gendarmerie 1055 and Tunisian SAMU 190 also confirmed officially). **To confirm by a person:** the other Maghreb numbers
-- ✅ Arabic and French across the interface, tools, original tests and articles, guarded by a coverage test. **To do by a person:** native review; official translations for DASS, AUDIT, Rosenberg, PSS, PCL-5, C-SSRS, MDQ, IPIP and WHO-5 in Arabic (PHQ, GAD, SWLS and French WHO-5 are in)
+- ✅ Arabic and French across the interface, tools, original tests and articles, guarded by a coverage test. Published questionnaires use published wording where its terms allow (the table is in the README). **To do by a person:** native review, and the permissions listed under "Needs a person"
 
 ### Phase 6 — Quality
 - ✅ Unit tests for the scoring engine. Every published instrument has a fixture with a known expected score and band, including mixed answers on each side of every cutoff for PHQ-8/2, GAD-7/2, AUDIT, AUDIT-C, WHO-5, PCL-5 (with cluster attribution) and SWLS
@@ -150,10 +150,22 @@ Every tool on `/reflection-tools` is currently just a title card. Make each one 
 
 ## 5. Needs a person
 - Confirm the Algeria, Morocco and Tunisia emergency numbers, and whether a national suicide or mental health helpline exists (none found on an official page).
-- Read the French and Arabic text as a native speaker.
-- Licences: ASRS v1.1 is free with attribution (NYU) but its item text could not be read from an official page; K10 and Brief Resilience Scale need their terms read on the official pages (Harvard returned 503); SCS-SF and UCLA-3 publish no licence.
+- Read the French and Arabic text as a native speaker. Oddities kept exactly as published:
+  - GAD Arabic, item 1, says "anger" where the English says "nervous". This could change how someone answers.
+  - AUDIT Arabic, question 6, prints "الشراع" (sail) where "الشروع" (to start) is meant.
+  - AUDIT French prints "vous -a-t-il" (question 5) and "du boire" for "dû boire" (question 6).
+- Translations that need a permission or a download:
+  - ASRS v1.1 French and Arabic: download both from NYU's licensing site.
+  - PCL-5: ask Cn2r or Ashbaugh et al. (French) and Neuner's lab, Bielefeld (Arabic).
+  - PSS-10: ask the translators named on the CMU page.
+  - C-SSRS: ask the Columbia Lighthouse Project whether a public self-check site may use the screener. The app's English wording also differs slightly from the official screener and gives no time frame.
+  - DASS: retry the UNSW translation pages.
+- Licences: the Brief Resilience Scale, SCS-SF and UCLA-3 publish no terms.
 - PSS-10 and MDQ are copyrighted; confirm non-commercial use is acceptable.
-- Deploy: set `GROQ_API_KEY` and `NEXT_PUBLIC_APP_URL`. Commercial instruments stay out unless licensed (their empty placeholders were removed).
+- Vercel: the project still holds Supabase variables that nothing reads. Delete them if that database is gone. Commercial instruments stay out unless licensed (their empty placeholders were removed).
 
 ## 6. Added on 2026-12-25
 Safety plan, printable report, Ctrl+K search, mood calendar and check-in links, breathing, grounding and three good things tools.
+
+## 7. Added on 2026-12-26
+French and Arabic addresses with translated link previews, sitemap alternates, published wording for AUDIT, IPIP-NEO-120, K10 and K6, the three new screeners, and a fix for the live sitemap and preview image pointing at localhost.

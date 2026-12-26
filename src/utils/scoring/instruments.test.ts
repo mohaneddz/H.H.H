@@ -224,3 +224,60 @@ describe('SWLS', () => {
     expect(breakdown.normalizedScore).toBe(0);
   });
 });
+
+describe('Kessler K10', () => {
+  it.each([
+    [fill(10, 1), 10, 'Low distress'],
+    [[2, 2, 2, 2, 2, 1, 1, 1, 1, 1], 15, 'Low distress'],
+    [[2, 2, 2, 2, 2, 2, 1, 1, 1, 1], 16, 'Moderate distress'],
+    [[3, 2, 2, 2, 2, 2, 2, 2, 2, 2], 21, 'Moderate distress'],
+    [[3, 3, 2, 2, 2, 2, 2, 2, 2, 2], 22, 'High distress'],
+    [[3, 3, 3, 3, 3, 3, 3, 3, 3, 2], 29, 'High distress'],
+    [fill(10, 3), 30, 'Very high distress'],
+    [fill(10, 5), 50, 'Very high distress'],
+  ])('scores %j as %i (%s)', (scores, total, label) => {
+    const { breakdown } = run('kessler-distress-scale-k10', scores);
+    expect(breakdown.totalScore).toBe(total);
+    expect(breakdown.band?.label).toBe(label);
+  });
+});
+
+describe('Kessler K6', () => {
+  it.each([
+    [fill(6, 0), 0, 'Below the K6 cut point'],
+    [fill(6, 2), 12, 'Below the K6 cut point'],
+    [[3, 2, 2, 2, 2, 2], 13, 'At or above the K6 cut point'],
+    [fill(6, 4), 24, 'At or above the K6 cut point'],
+  ])('scores %j as %i (%s)', (scores, total, label) => {
+    const { breakdown } = run('kessler-distress-scale-k6', scores);
+    expect(breakdown.totalScore).toBe(total);
+    expect(breakdown.band?.label).toBe(label);
+  });
+});
+
+describe('ASRS v1.1 screener', () => {
+  const test = getTest('asrs-adhd-screener');
+  const answered = (values: string[]) => Object.fromEntries(test.questions.map((question, index) => [question.id, values[index]]));
+  const score = (values: string[]) => scoreTestForDefinition(test, answered(values));
+
+  it('counts "sometimes" for the first three items only', () => {
+    const result = score(fill6('sometimes'));
+    expect(result.totalScore).toBe(3);
+    expect(result.band?.label).toBe('Below the ADHD screening threshold');
+  });
+
+  it('reaches the threshold with four shaded answers', () => {
+    const result = score(['sometimes', 'sometimes', 'sometimes', 'often', 'sometimes', 'rarely']);
+    expect(result.totalScore).toBe(4);
+    expect(result.band?.label).toBe('Consistent with adult ADHD symptoms');
+  });
+
+  it('runs from none to all six', () => {
+    expect(score(fill6('never')).totalScore).toBe(0);
+    expect(score(fill6('very-often')).totalScore).toBe(6);
+  });
+});
+
+function fill6(value: string): string[] {
+  return Array.from({ length: 6 }, () => value);
+}

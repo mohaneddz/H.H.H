@@ -2,8 +2,8 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { ArrowRight, Files, Layers3, TriangleAlert, X } from 'lucide-react';
+import { useLocalePush } from '@/components/common/localeLink';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { routes } from '@/config/routes';
@@ -83,7 +83,7 @@ function VariantDialog({
   onClose: () => void;
 }) {
   const { tx } = useLocale();
-  const router = useRouter();
+  const push = useLocalePush();
 
   useEffect(() => {
     if (!open) return;
@@ -148,7 +148,7 @@ function VariantDialog({
                 disabled={isPending}
                 className='group cursor-pointer rounded-[1.4rem] border border-[var(--color-panel-border)] bg-[var(--color-surface)] p-4 text-start transition enabled:hover:border-[var(--color-primary)]/45 enabled:hover:bg-[var(--color-surface-soft)] disabled:cursor-not-allowed disabled:opacity-60'
                 onClick={() => {
-                  router.push(routes.test(variant.slug));
+                  push(routes.test(variant.slug));
                   onClose();
                 }}
               >
@@ -181,7 +181,7 @@ function VariantDialog({
 export function TestCard({ test, compact = false }: { test: TestCardData; compact?: boolean }) {
   const { tx } = useLocale();
   const normalizedTest = normalizeTestCardData(test);
-  const router = useRouter();
+  const push = useLocalePush();
   const [isVariantDialogOpen, setIsVariantDialogOpen] = useState(false);
   const hasVariantChoice = normalizedTest.variants.length > 1;
   const variantLabel = hasVariantChoice ? tx('{count} versions', { count: normalizedTest.variants.length }) : tx('Single version');
@@ -199,7 +199,7 @@ export function TestCard({ test, compact = false }: { test: TestCardData; compac
             return;
           }
 
-          router.push(routes.test(normalizedTest.slug));
+          push(routes.test(normalizedTest.slug));
         }}
       >
         <Card className='group flex h-full flex-col overflow-hidden border-[var(--color-panel-border)] bg-[var(--color-panel)] p-0 transition duration-200 cursor-pointer hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 hover:shadow-[0_24px_55px_rgba(8,15,24,0.12)]'>

@@ -16,8 +16,9 @@ export interface LocalizedQuestions {
 
 /**
  * Question wording for display. Scoring always uses the original definition, so only text changes here.
- * Tests written for this app go through the dictionary; published questionnaires use their official
- * wording or stay in English, never the app's own translation.
+ * Tests written for this app go through the dictionary; published questionnaires use their published
+ * wording or stay in English, never the app's own translation. Answer labels the publication does not
+ * give (IPIP has no fixed scale) are the app's own, as they are in English.
  */
 export function localizeQuestions(test: TestDefinition, locale: Locale, tx: Translate): LocalizedQuestions {
   if (ownTests.has(test.id)) {
@@ -46,11 +47,12 @@ export function localizeQuestions(test: TestDefinition, locale: Locale, tx: Tran
     instructions: wording.instructions,
     credit: official.credit[locale],
     questions: test.questions.map((question, index) => {
+      const labels = wording.choicesByQuestion?.[index] ?? wording.choices;
       const ascending = [...(question.choices ?? [])].sort((a, b) => (a.score ?? 0) - (b.score ?? 0));
       return {
         ...question,
         prompt: wording.prompts[index],
-        choices: question.choices?.map((choice) => ({ ...choice, label: wording.choices[ascending.indexOf(choice)] })),
+        choices: question.choices?.map((choice) => ({ ...choice, label: labels ? labels[ascending.indexOf(choice)] : tx(choice.label) })),
       };
     }),
   };

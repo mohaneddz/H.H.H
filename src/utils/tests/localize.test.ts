@@ -14,9 +14,41 @@ describe('official questionnaire wording', () => {
       expect(test, id).toBeDefined();
       for (const wording of Object.values(official.translations)) {
         expect(wording.prompts, id).toHaveLength(test.questions.length);
-        for (const question of test.questions) expect(wording.choices, id).toHaveLength(question.choices!.length);
+        for (const [index, question] of test.questions.entries()) {
+          const labels = wording.choicesByQuestion?.[index] ?? wording.choices;
+          if (labels) expect(labels, `${id} ${question.id}`).toHaveLength(question.choices!.length);
+        }
       }
     }
+  });
+
+  it('gives each AUDIT question its own published answers', () => {
+    const audit = localizeQuestions(find('audit'), 'fr', (text) => translate('fr', text));
+    expect(audit.questions[1].choices![0].label).toBe('un ou deux');
+    expect(audit.questions[8].choices!.map((choice) => choice.label)).toEqual(['non', 'oui mais pas dans l’année passée', 'oui au cours de l’année dernière']);
+    const short = localizeQuestions(find('audit-c'), 'ar', ar);
+    expect(short.questions).toHaveLength(3);
+    expect(short.questions[2].choices!.at(-1)).toMatchObject({ value: 'daily', label: 'يومياً أو تقريباً يومياً' });
+    expect(short.instructions).toBeUndefined();
+  });
+
+  it('keeps Kessler wording to the languages it was published in', () => {
+    const french = (text: string) => translate('fr', text);
+    expect(localizeQuestions(find('k10'), 'fr', french).language).toBe('en');
+    const k6 = localizeQuestions(find('k6'), 'fr', french);
+    expect(k6.questions[0].choices![0]).toMatchObject({ value: 'all', label: 'Tout le temps' });
+    const k10 = localizeQuestions(find('k10'), 'ar', ar);
+    expect(k10.questions.at(-1)!.prompt).toBe('…لا قيمة لك؟');
+    expect(k10.questions[0].choices!.at(-1)).toMatchObject({ value: 'none', label: 'أبداً' });
+  });
+
+  it('uses the app answer scale where the publication has none', () => {
+    const neo = localizeQuestions(find('ipip-neo-120'), 'fr', (text) => translate('fr', text));
+    expect(neo.language).toBe('fr');
+    expect(neo.questions[0].prompt).toBe("Je m'inquiète à propos de choses.");
+    expect(neo.questions[0].choices![0].label).toBe('Pas du tout d’accord');
+    expect(neo.questions.at(-1)!.prompt).toBe("J'agis sans réfléchir");
+    expect(localizeQuestions(find('ipip-neo-120'), 'ar', ar).language).toBe('en');
   });
 
   it('matches labels to scores even when the test lists the highest answer first', () => {

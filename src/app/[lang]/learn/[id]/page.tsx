@@ -9,15 +9,16 @@ import { learnData } from '@/data/learn';
 import { reflectionToolsData } from '@/data/reflectionTools';
 import { testsData } from '@/data/tests';
 import { Tx } from '@/i18n/translated';
+import { pageMetadata } from '@/i18n/pageMetadata';
 
 export function generateStaticParams() {
   return learnData.map((article) => ({ id: article.id }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params;
+export async function generateMetadata({ params }: { params: Promise<{ lang: string; id: string }> }): Promise<Metadata> {
+  const { lang, id } = await params;
   const article = learnData.find((item) => item.id === id);
-  return article ? { title: article.title, description: article.summary } : {};
+  return article ? pageMetadata(lang, { path: routes.article(id), title: article.title, description: article.summary }) : {};
 }
 
 export default async function LearnArticlePage({ params }: { params: Promise<{ id: string }> }) {

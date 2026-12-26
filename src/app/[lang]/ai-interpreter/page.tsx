@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
 import { AppShell } from '@/components/common/appShell';
 import { AIInterpreterPage } from '@/components/pages/aiInterpreterPage';
+import { routes } from '@/config/routes';
+import { pageMetadata } from '@/i18n/pageMetadata';
 
-export const metadata: Metadata = { title: 'AI interpreter' };
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  return pageMetadata((await params).lang, { path: routes.aiInterpreter, title: 'AI interpreter' });
+}
 
 export default async function AIInterpreterRoute({
   searchParams,

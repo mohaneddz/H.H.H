@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
 import { AppShell } from '@/components/common/appShell';
 import { ResultPageClient } from '@/components/pages/resultPageClient';
+import { routes } from '@/config/routes';
+import { pageMetadata } from '@/i18n/pageMetadata';
 
-export const metadata: Metadata = { title: 'Result', robots: { index: false } };
+export async function generateMetadata({ params }: { params: Promise<{ lang: string; id: string }> }): Promise<Metadata> {
+  const { lang, id } = await params;
+  return pageMetadata(lang, { path: routes.result(id), title: 'Result', index: false });
+}
 
 export default async function ResultPage({
   params,

@@ -6,8 +6,11 @@ import { Card } from '@/components/ui/card';
 import { routes } from '@/config/routes';
 import { reflectionToolsData } from '@/data/reflectionTools';
 import { Tx } from '@/i18n/translated';
+import { pageMetadata } from '@/i18n/pageMetadata';
 
-export const metadata: Metadata = { title: 'Reflection tools' };
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  return pageMetadata((await params).lang, { path: routes.reflectionTools, title: 'Reflection tools', description: 'Short, hands-on exercises you can use without taking a full test. Save what you make to your thoughts.' });
+}
 
 export default function ReflectionToolsPage() {
   return (

@@ -6,6 +6,8 @@ import { AppProviders } from '@/components/common/appProviders';
 import { siteConfig } from '@/config/site';
 import { isLocale } from '@/i18n/localePath';
 import { locales, rtlLocales } from '@/i18n/messages';
+import { shareMetadata } from '@/i18n/pageMetadata';
+import { translate } from '@/i18n/translate';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -22,20 +24,17 @@ const playfair = Playfair_Display({
   subsets: ['latin'],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: { default: siteConfig.title, template: `%s | ${siteConfig.name}` },
-  description: siteConfig.description,
-  applicationName: siteConfig.name,
-  openGraph: {
-    type: 'website',
-    siteName: siteConfig.name,
-    title: siteConfig.title,
-    description: siteConfig.description,
-    images: ['/images/hero/home-hero.jpg'],
-  },
-  twitter: { card: 'summary_large_image', title: siteConfig.title, description: siteConfig.description },
-};
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  const title = translate(isLocale(lang) ? lang : 'en', siteConfig.title);
+
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: { default: title, template: `%s | ${siteConfig.name}` },
+    applicationName: siteConfig.name,
+    ...shareMetadata(lang, siteConfig.title, siteConfig.description),
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [

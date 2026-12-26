@@ -7,15 +7,16 @@ import { ToolRenderer } from '@/components/tools/toolRenderer';
 import { routes } from '@/config/routes';
 import { reflectionToolsData } from '@/data/reflectionTools';
 import { Tx } from '@/i18n/translated';
+import { pageMetadata } from '@/i18n/pageMetadata';
 
 export function generateStaticParams() {
   return reflectionToolsData.map((tool) => ({ id: tool.id }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params;
+export async function generateMetadata({ params }: { params: Promise<{ lang: string; id: string }> }): Promise<Metadata> {
+  const { lang, id } = await params;
   const tool = reflectionToolsData.find((item) => item.id === id);
-  return tool ? { title: tool.title, description: tool.description } : {};
+  return tool ? pageMetadata(lang, { path: routes.tool(id), title: tool.title, description: tool.description }) : {};
 }
 
 export default async function ReflectionToolPage({ params }: { params: Promise<{ id: string }> }) {

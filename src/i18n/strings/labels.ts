@@ -7,6 +7,8 @@ export const labelStrings: Dictionary = {
   "Safety plan": ["Plan de sécurité", "خطة الأمان"],
   "Test library": ["Bibliothèque de tests", "مكتبة الاختبارات"],
   "Result": ["Résultat", "النتيجة"],
+  "Self-reflection tools, not diagnosis. Understand patterns and grow intentionally.": ["Des outils de réflexion personnelle, pas un diagnostic. Comprenez vos habitudes et progressez avec intention.", "أدوات للتأمّل الذاتي وليست تشخيصًا. افهم أنماطك وانمُ عن قصد."],
+  "Write a private crisis safety plan that stays on your device and can be printed.": ["Rédigez un plan de sécurité privé pour les moments de crise, qui reste sur votre appareil et peut être imprimé.", "اكتب خطة أمان خاصة لأوقات الأزمات، تبقى على جهازك ويمكن طباعتها."],
   "Happy Healthy Human | Self-reflection tools": ["Happy Healthy Human | Outils de réflexion personnelle", "Happy Healthy Human | أدوات التأمّل الذاتي"],
   "7 days": ["7 jours", "7 أيام"],
   "30 days": ["30 jours", "30 يومًا"],

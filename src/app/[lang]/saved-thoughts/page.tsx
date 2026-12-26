@@ -2,8 +2,12 @@ import type { Metadata } from 'next';
 import { AppShell } from '@/components/common/appShell';
 import { SavedThoughtsPageClient } from '@/components/pages/savedThoughtsPageClient';
 import { Tx } from '@/i18n/translated';
+import { routes } from '@/config/routes';
+import { pageMetadata } from '@/i18n/pageMetadata';
 
-export const metadata: Metadata = { title: 'Saved thoughts' };
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  return pageMetadata((await params).lang, { path: routes.savedThoughts, title: 'Saved thoughts' });
+}
 
 export default function SavedThoughtsPage() {
   return (

@@ -3,8 +3,12 @@ import { AppShell } from '@/components/common/appShell';
 import { Card } from '@/components/ui/card';
 import { CrisisResourceList } from '@/components/common/crisisResourceList';
 import { Tx } from '@/i18n/translated';
+import { routes } from '@/config/routes';
+import { pageMetadata } from '@/i18n/pageMetadata';
 
-export const metadata: Metadata = { title: 'Privacy & safety' };
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  return pageMetadata((await params).lang, { path: routes.privacy, title: 'Privacy & safety' });
+}
 
 export default function PrivacyPage() {
   return (

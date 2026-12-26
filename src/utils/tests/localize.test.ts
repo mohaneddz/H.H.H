@@ -14,9 +14,22 @@ describe('official questionnaire wording', () => {
       expect(test, id).toBeDefined();
       for (const wording of Object.values(official.translations)) {
         expect(wording.prompts, id).toHaveLength(test.questions.length);
-        for (const question of test.questions) expect(wording.choices, id).toHaveLength(question.choices!.length);
+        for (const [index, question] of test.questions.entries()) {
+          const labels = wording.choicesByQuestion?.[index] ?? wording.choices;
+          if (labels) expect(labels, `${id} ${question.id}`).toHaveLength(question.choices!.length);
+        }
       }
     }
+  });
+
+  it('gives each AUDIT question its own published answers', () => {
+    const audit = localizeQuestions(find('audit'), 'fr', (text) => translate('fr', text));
+    expect(audit.questions[1].choices![0].label).toBe('un ou deux');
+    expect(audit.questions[8].choices!.map((choice) => choice.label)).toEqual(['non', 'oui mais pas dans l’année passée', 'oui au cours de l’année dernière']);
+    const short = localizeQuestions(find('audit-c'), 'ar', ar);
+    expect(short.questions).toHaveLength(3);
+    expect(short.questions[2].choices!.at(-1)).toMatchObject({ value: 'daily', label: 'يومياً أو تقريباً يومياً' });
+    expect(short.instructions).toBeUndefined();
   });
 
   it('matches labels to scores even when the test lists the highest answer first', () => {

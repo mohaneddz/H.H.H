@@ -155,3 +155,70 @@ test('screeners use their official wording, and others stay in English', async (
   await page.goto('/tests/rosenberg-self-esteem-scale');
   await expect(page.getByText('On the whole, I am satisfied with myself.')).toBeVisible();
 });
+
+test('French and Arabic addresses preview in their own language', async ({ request }) => {
+  const french = await (await request.get('/fr/tests/phq-9')).text();
+  expect(french).toMatch(/<html[^>]* lang="fr"/);
+  expect(french).toContain('property="og:description" content="Dépistage de la dépression en 9 items');
+  expect(french).toContain('property="og:locale" content="fr_FR"');
+  expect(french).toMatch(/hrefLang="ar" href="[^"]*\/ar\/tests\/phq-9"/);
+
+  const arabic = await (await request.get('/ar/safety-plan')).text();
+  expect(arabic).toMatch(/<html[^>]* lang="ar" dir="rtl"/);
+  expect(arabic).toContain('<title>خطة الأمان | Happy Healthy Human</title>');
+
+  const english = await (await request.get('/tests/phq-9')).text();
+  expect(english).toMatch(/<html[^>]* lang="en"/);
+  expect(english).toContain('property="og:title" content="PHQ-9"');
+  expect(await (await request.get('/sitemap.xml')).text()).toMatch(/<loc>[^<]*\/ar\/learn\/stress-is-a-signal<\/loc>/);
+});
+
+test('choosing a language moves the address, and moving around keeps it', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/learn');
+  const language = page.locator('header select');
+
+  await language.selectOption('ar');
+  await expect(page).toHaveURL(/\/ar\/learn$/);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+
+  // This link leaves the English route tree the page was loaded from.
+  await page.locator('header nav a[href="/ar/tests"]').click();
+  await expect(page).toHaveURL(/\/ar\/tests$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page).toHaveTitle('مكتبة الاختبارات | Happy Healthy Human');
+
+  await language.selectOption('en');
+  await expect(page).toHaveURL(/:\d+\/tests$/);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await expect(page).toHaveTitle('Test library | Happy Healthy Human');
+
+  // Someone who chose a language gets its address even when they arrive at the plain one.
+  await language.selectOption('fr');
+  await page.goto('/about');
+  await expect(page).toHaveURL(/\/fr\/about$/);
+  expect(errors).toEqual([]);
+});
+
+test('a shared French link reads in French and stays there', async ({ page }) => {
+  await page.goto('/fr/tests/audit');
+  await expect(page.getByText("Combien de fois vous arrive-t-il de consommer de l'alcool ?")).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'une fois par mois ou moins' })).toBeVisible();
+  await page.locator('header nav a[href="/fr/reflection-tools"]').click();
+  await expect(page).toHaveURL(/\/fr\/reflection-tools$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+});
+
+test('a French address still opens offline', async ({ page, context }) => {
+  await page.goto('/fr');
+  await page.waitForFunction(async () => Boolean(await caches.match('/safety-plan')), undefined, { timeout: 60_000 });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await context.setOffline(true);
+  const errors = watchErrors(page);
+  await page.goto('/fr/safety-plan');
+  await expect(page.getByRole('heading', { name: 'Mon plan de sécurité' })).toBeVisible();
+  expect(errors.filter((message) => !message.includes('ERR_INTERNET_DISCONNECTED'))).toEqual([]);
+});

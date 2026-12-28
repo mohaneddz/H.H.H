@@ -22,6 +22,8 @@ export interface ChoiceOption {
   label: string;
   score?: number;
   helperText?: string;
+  /** For instruments whose publisher requires two levels of shading on the answers: true is the darker one. */
+  shaded?: boolean;
 }
 
 export interface VisibilityCondition {

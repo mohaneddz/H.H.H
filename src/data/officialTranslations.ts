@@ -20,12 +20,18 @@ import type { Locale } from '@/i18n/messages';
  *   unrestricted use". French exists for the K6 only (Mapi Institute); Arabic for both. Circle-the-number
  *   directions are left out.
  * - ASRS v1.1 screener: nyulangone.org/files/adhd-screener.pdf, free with attribution, no changes allowed.
- *   NYU offers French and Arabic files only as downloads from its licensing site, so none is included yet.
+ *   French and Arabic: the authors' own files, hcp.med.harvard.edu/ncs/asrs.php (6Q_French_final.pdf and
+ *   6Q_Arabic_final.pdf, read 2026-12-28 from the Internet Archive's copy while the server answered 503). That
+ *   page says the 6-question screener is free with no permission needed, with the citation and copyright
+ *   notice, unaltered, including "the two levels of shading within the response categories". The Arabic was
+ *   typed from the page image because the file's text layer is unreadable. Tick-the-box and hand-to-your-doctor
+ *   directions are left out, as in English.
  *
  * Oddities in the published files, kept as printed (a native reader should look at them):
  * - GAD Arabic, item 1, says "anger" where the English says "nervous".
  * - AUDIT Arabic, question 6, prints "الشراع" (sail) where "الشروع" (to start) is meant.
  * - WHO-5 Arabic, item 5, prints "مليئا" where "مليئة" is expected.
+ * - ASRS Arabic is printed with informal spelling ("اى", "ابدا") and "أجزاءه" for "أجزائه".
  * - AUDIT French prints "vous -a-t-il" in question 5 and "du boire" for "dû boire" in question 6.
  */
 
@@ -335,12 +341,38 @@ const k6: OfficialQuestionnaire = {
   },
 };
 
-const asrsCredit = 'ASRS-V1.1 Screener, © 2023 New York University and President and Fellows of Harvard College. All rights reserved.';
+const asrsCredit =
+  'ASRS-V1.1 Screener, © 2023 New York University and President and Fellows of Harvard College. All rights reserved. Kessler et al. (2005), Psychological Medicine, 35(2), 245–256.';
 
 const asrs: OfficialQuestionnaire = {
   englishInstructions: 'Check the box that best describes how you have felt and conducted yourself over the past 6 months.',
-  credit: { en: asrsCredit, fr: asrsCredit, ar: asrsCredit },
-  translations: {},
+  credit: { en: asrsCredit, fr: asrsCredit, ar: `${asrsCredit} Arabic translation: Suaad Sayed Moussa and Muhammad Nashaat, Cairo University.` },
+  translations: {
+    fr: {
+      instructions: 'Cochez la case qui décrit le mieux ce que vous avez ressenti et comment vous vous êtes comporté au cours des 6 derniers mois.',
+      prompts: [
+        "A quelle fréquence vous arrive-t-il d'avoir des difficultés à finaliser les derniers détails d'un projet une fois que les parties les plus stimulantes ont été faites ?",
+        "A quelle fréquence vous arrive-t-il d'avoir des difficultés à mettre les choses en ordre lorsque vous devez faire quelque chose qui demande de l'organisation ?",
+        "A quelle fréquence vous arrive-t-il d'avoir des difficultés à vous rappeler vos rendez-vous ou vos obligations ?",
+        "Quand vous devez faire quelque chose qui demande beaucoup de réflexion, à quelle fréquence vous arrive-t-il d'éviter de le faire ou de le remettre à plus tard ?",
+        'A quelle fréquence vous arrive-t-il de remuer ou de tortiller les mains ou les pieds lorsque vous devez rester assis pendant une période prolongée ?',
+        'A quelle fréquence vous arrive-t-il de vous sentir excessivement actif et contraint de faire quelque chose, comme si vous étiez entraîné malgré vous par un moteur ?',
+      ],
+      choices: ['Jamais', 'Rarement', 'Quelquefois', 'Souvent', 'Très souvent'],
+    },
+    ar: {
+      instructions: 'ضع علامة فى المربع الذى يمثل أفضل وصف لكيف كان شعورك وحالك على مدى الـ ٦ اشهر الماضية',
+      prompts: [
+        'الى اى مدى تواجه مشكلة فى اختتام التفاصيل النهائية لمشروع ، بمجرد انجاز أجزاءه الصعبة؟',
+        'الى اى مدى لديك صعوبة فى ترتيب الاشياء عندما يكون عليك مهمة تتطلب تنظيم ؟',
+        'الى اى مدى لديك مشكلة فى تذكر المواعيد أو الالتزامات ؟',
+        'عندما يكون لديك مهمة تتطلب الكثير من التفكير ، الى أى مدى تتجنب أو تأخر البدء فيها؟',
+        'الى أى مدى ما تتململ أوتفرك بيدك أوقدميك عندما يكون عليك الجلوس لفترة طويلة ؟',
+        'الى اى مدى تشعر بنشاط مفرط وانك مضطر أن تفعل أشياء ، كما لو كنت مدفوع بواسطة محرك ؟',
+      ],
+      choices: ['ابدا', 'نادرا', 'احيانا', 'كثيرا', 'كثيرا جدا'],
+    },
+  },
 };
 
 /** Keyed by test id. */

@@ -44,14 +44,18 @@ export function ChoiceList({
             type='button'
             role={multiple ? 'checkbox' : 'radio'}
             aria-checked={active}
+            data-shaded={option.shaded}
             tabIndex={multiple || index === focusIndex ? 0 : -1}
             onClick={() => onSelect(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
               'flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-3 text-start text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
               active
-                ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-text-strong)]'
-                : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/40',
+                ? 'border-[var(--color-primary)] text-[var(--color-text-strong)]'
+                : 'border-[var(--color-border)] hover:border-[var(--color-primary)]/40',
+              option.shaded === undefined && (active ? 'bg-[var(--color-primary)]/10' : 'bg-[var(--color-surface)]'),
+              option.shaded === false && 'bg-[var(--color-warning-bg)]/40',
+              option.shaded === true && 'bg-[var(--color-warning-bg)]',
             )}
           >
             <span>

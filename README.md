@@ -55,10 +55,10 @@ Published questionnaires are never machine-translated, because scores are only c
 | IPIP-NEO-120 | Yes (items; answer labels are the app's) | No | [IPIP](https://ipip.ori.org/newItemTranslations.htm), public domain |
 | Kessler K6 | Yes | Yes | [Kessler](https://rckessler.scholars.harvard.edu/k10-and-k6-scales), free with citation |
 | Kessler K10 | No | Yes | same |
+| ASRS v1.1 screener | Yes | Yes | [the authors' files](https://www.hcp.med.harvard.edu/ncs/asrs.php), free with citation, unaltered and shaded |
 
 These stay in English:
 
-- **ASRS v1.1:** NYU publishes French and Arabic files only as downloads on [its licensing site](https://license.tov.med.nyu.edu/product/asrs6Qscreener).
 - **DASS:** the authors' translation pages returned a gateway timeout on every attempt.
 - **PCL-5:** the French copy is on a site that forbids reproduction without written permission; the Arabic copy states no reuse terms.
 - **PSS-10:** the lab says translations belong to their translators and need their permission.

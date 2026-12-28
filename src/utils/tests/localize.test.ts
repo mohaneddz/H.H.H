@@ -75,6 +75,24 @@ describe('official questionnaire wording', () => {
     ]);
   });
 
+  it.each([
+    ['fr', 'Jamais', 'Très souvent'],
+    ['ar', 'ابدا', 'كثيرا جدا'],
+  ] as const)('keeps the published ASRS scoring and shading in %s', (locale, first, last) => {
+    const source = find('asrs-6');
+    const asrs = localizeQuestions(source, locale, (text) => translate(locale, text));
+    expect(asrs.language).toBe(locale);
+    expect(asrs.questions).toHaveLength(6);
+    expect(asrs.questions[0].choices![0].label).toBe(first);
+    expect(asrs.questions[0].choices!.at(-1)!.label).toBe(last);
+    // Items 1 to 3 count from "sometimes", items 4 to 6 from "often", and exactly those answers are shaded.
+    asrs.questions.forEach((question, index) => {
+      const counted = index < 3 ? [0, 0, 1, 1, 1] : [0, 0, 0, 1, 1];
+      expect(question.choices!.map((choice) => choice.score)).toEqual(counted);
+      expect(question.choices!.map((choice) => Number(choice.shaded))).toEqual(counted);
+    });
+  });
+
   it('never applies the app dictionary to a published questionnaire', () => {
     const rosenberg = find('rosenberg-self-esteem');
     expect(localizeQuestions(rosenberg, 'ar', ar)).toEqual({ language: 'en', questions: rosenberg.questions });

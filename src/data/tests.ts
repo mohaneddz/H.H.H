@@ -114,7 +114,7 @@ function asrsChoices(countsFrom: 'sometimes' | 'often'): ChoiceOption[] {
     ['very-often', 'Very Often'],
   ];
   const first = answers.findIndex(([value]) => value === countsFrom);
-  return answers.map(([value, label], index) => ({ value, label, score: index >= first ? 1 : 0 }));
+  return answers.map(([value, label], index) => ({ value, label, score: index >= first ? 1 : 0, shaded: index >= first }));
 }
 
 const asrsPrompts = [

@@ -7,7 +7,9 @@ import type { Locale } from '@/i18n/messages';
  *
  * - PHQ and GAD: phqscreeners.com, "French for France" and "Arabic for Tunisia". No permission needed to
  *   reproduce, translate, display or distribute. PHQ-8/2 and GAD-2 are the first items of the full forms.
- * - WHO-5 French: cdn.who.int, published by WHO under CC BY-NC-SA 3.0.
+ * - WHO-5 French and Arabic: cdn.who.int (who.int/publications/m/item/WHO-UCN-MSD-MHE-2024.01), published by
+ *   WHO under CC BY-NC-SA 3.0. The Arabic file is a scan of the 1999 translation (read 2026-12-28); its
+ *   tick-the-box directions are left out, and the time frame is its column heading.
  * - SWLS: labs.psychology.illinois.edu/~ediener, free to use with credit.
  * - AUDIT French and Arabic: auditscreen.org/translations. WHO allows the AUDIT to be reproduced and
  *   translated for non-commercial use (WHO/MSD/MSB/01.6a). AUDIT-C is its first three questions. The paper
@@ -23,6 +25,7 @@ import type { Locale } from '@/i18n/messages';
  * Oddities in the published files, kept as printed (a native reader should look at them):
  * - GAD Arabic, item 1, says "anger" where the English says "nervous".
  * - AUDIT Arabic, question 6, prints "الشراع" (sail) where "الشروع" (to start) is meant.
+ * - WHO-5 Arabic, item 5, prints "مليئا" where "مليئة" is expected.
  * - AUDIT French prints "vous -a-t-il" in question 5 and "du boire" for "dû boire" in question 6.
  */
 
@@ -161,7 +164,7 @@ const who5: OfficialQuestionnaire = {
   credit: {
     en: 'WHO-5 Well-Being Index, World Health Organization, CC BY-NC-SA 3.0.',
     fr: 'Indice (en cinq points) de bien-être de l’OMS, CC BY-NC-SA 3.0. WHO is not responsible for the content or accuracy of this translation; the English version is the binding one.',
-    ar: 'WHO-5 Well-Being Index, World Health Organization, CC BY-NC-SA 3.0.',
+    ar: 'WHO-5 Well-Being Index, World Health Organization, CC BY-NC-SA 3.0. WHO is not responsible for the content or accuracy of this translation; the English version is the binding one.',
   },
   translations: {
     fr: {
@@ -174,6 +177,17 @@ const who5: OfficialQuestionnaire = {
         'Ma vie quotidienne a été remplie de choses intéressantes',
       ],
       choices: ['Jamais', 'De temps en temps', 'Moins de la moitié du temps', 'Plus de la moitié du temps', 'La plupart du temps', 'Tout le temps'],
+    },
+    ar: {
+      instructions: 'في الأسبوعين الماضيين',
+      prompts: [
+        'كنت سعيدا و بمزاج جيد',
+        'كنت أشعر بالهدوء و الاسترخاء',
+        'كنت أشعر بالحيوية و النشاط',
+        'كنت استيقظ نشطا و مرتاحا',
+        'كانت أيامي مليئا بأشياء محببة لنفسي',
+      ],
+      choices: ['بتاتا', 'قليل من الوقت (نادرا)', 'أقل بقليل من نصف الوقت', 'أكثر بقليل من نصف الوقت', 'أكثر الأحيان', 'دائما'],
     },
   },
 };

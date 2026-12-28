@@ -60,9 +60,23 @@ describe('official questionnaire wording', () => {
     expect(phq.language).toBe('ar');
   });
 
+  it('shows the published Arabic WHO-5 right to left without changing its scores', () => {
+    const who5 = localizeQuestions(find('who-5'), 'ar', ar);
+    expect(who5.language).toBe('ar');
+    expect(who5.instructions).toBe('في الأسبوعين الماضيين');
+    expect(who5.questions).toHaveLength(5);
+    expect(who5.questions[0].choices!.map((choice) => [choice.label, choice.score])).toEqual([
+      ['دائما', 5],
+      ['أكثر الأحيان', 4],
+      ['أكثر بقليل من نصف الوقت', 3],
+      ['أقل بقليل من نصف الوقت', 2],
+      ['قليل من الوقت (نادرا)', 1],
+      ['بتاتا', 0],
+    ]);
+  });
+
   it('never applies the app dictionary to a published questionnaire', () => {
     const rosenberg = find('rosenberg-self-esteem');
     expect(localizeQuestions(rosenberg, 'ar', ar)).toEqual({ language: 'en', questions: rosenberg.questions });
-    expect(localizeQuestions(find('who-5'), 'ar', ar).language).toBe('en');
   });
 });

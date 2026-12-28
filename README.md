@@ -50,7 +50,7 @@ Published questionnaires are never machine-translated, because scores are only c
 |---|---|---|---|
 | PHQ-9/8/2, GAD-7/2 | Yes | Yes (Tunisia) | [phqscreeners.com](https://www.phqscreeners.com/select-screener), no permission needed |
 | Satisfaction With Life Scale | Yes | Yes | [the authors' lab](https://labs.psychology.illinois.edu/~ediener/SWLS.html), free with credit |
-| WHO-5 | Yes | No | WHO, CC BY-NC-SA 3.0 |
+| WHO-5 | Yes | Yes | [WHO](https://www.who.int/publications/m/item/WHO-UCN-MSD-MHE-2024.01), CC BY-NC-SA 3.0 |
 | AUDIT, AUDIT-C | Yes | Yes | [auditscreen.org](https://auditscreen.org/translations/), WHO allows non-commercial reproduction |
 | IPIP-NEO-120 | Yes (items; answer labels are the app's) | No | [IPIP](https://ipip.ori.org/newItemTranslations.htm), public domain |
 | Kessler K6 | Yes | Yes | [Kessler](https://rckessler.scholars.harvard.edu/k10-and-k6-scales), free with citation |
